@@ -231,6 +231,9 @@ main{flex:1;padding:36px 0 60px}
 .panel h2 .sign{width:52px;height:52px;filter:none}
 .cta .h2i{width:22px;height:22px}
 .qk b .ic,.biz b .ic,.h3 .ic{color:var(--blue)}
+/* 빠른 메뉴 4종: 위쪽 메뉴 카드와 구분되도록 연한 파랑 바탕 한 가지로 통일(글자색은 그대로) */
+.qk.q-tone{background:var(--blue-soft);border-color:#d5e0fd}
+.qk.q-tone span{color:#555b70}
 .btn.primary .ic{color:#fff}
 .biz-meta .ic,.baddr .ic{color:var(--blue)}
 
@@ -441,7 +444,6 @@ const LINKS = {   // 공식 바로가기 (외부 링크)
   easylaw: "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=897&ccfNo=3&cciNo=1&cnpClsNo=1",
   banner: "https://www.nyj.go.kr/www/selectBbsNttView.do?bbsNo=35&key=2406&nttNo=499034",
   zone: "https://www.nyj.go.kr/www/selectBbsNttView.do?bbsNo=35&key=2406&nttNo=499044",
-  popsign: "http://www.popsign.co.kr/",
   bizNow: "https://www.nyj.go.kr/www/selectBbsNttView.do?key=2406&bbsNo=35&nttNo=548563",   // 2026년 옥외광고업 현황(2026. 8. 31. 기준)
   bizList: "https://www.nyj.go.kr/www/selectBbsNttList.do?key=2406&bbsNo=35&pageUnit=10&searchCnd=SJ&searchKrwd=%EC%98%A5%EC%99%B8%EA%B4%91%EA%B3%A0%EC%97%85",
   bizData: "https://www.data.go.kr/data/15159282/fileData.do"
@@ -715,10 +717,10 @@ function renderHome(){
     <div class="cards" id="cards"></div>
     <div id="faqHits"></div>
     <div class="quick">
-      <a class="qk glass" href="${LINKS.gov24}" target="_blank" rel="noopener"><b>${ic("monitor-smartphone")} 정부24 신청</b><span>방문 없이 인터넷으로 신청</span></a>
-      <a class="qk glass" href="${LINKS.forms}" target="_blank" rel="noopener"><b>${ic("file-down")} 신청서 서식</b><span>민원편람 별지 제1호서식</span></a>
-      <button class="qk glass" onclick="go('fees')"><b>${ic("calculator")} 수수료 계산기</b><span>크기만 넣으면 수수료 자동 계산</span></button>
-      <button class="qk glass" onclick="go('biz')"><b>${ic("building-2")} 광고업체 찾기</b><span>남양주시 등록 업체 검색</span></button>
+      <a class="qk glass q-tone" href="${LINKS.gov24}" target="_blank" rel="noopener"><b>${ic("monitor-smartphone")} 정부24 신청</b><span>방문 없이 인터넷으로 신청</span></a>
+      <a class="qk glass q-tone" href="${LINKS.forms}" target="_blank" rel="noopener"><b>${ic("file-down")} 신청서 서식</b><span>민원편람 별지 제1호서식</span></a>
+      <button class="qk glass q-tone" onclick="go('fees')"><b>${ic("calculator")} 수수료 계산기</b><span>크기만 넣으면 수수료 자동 계산</span></button>
+      <button class="qk glass q-tone" onclick="go('biz')"><b>${ic("building-2")} 광고업체 찾기</b><span>남양주시 등록 업체 검색</span></button>
     </div>`;
   const q = document.getElementById("q");
   const draw = () => {
@@ -1216,8 +1218,7 @@ function drawContact(el){
          ["공공데이터포털 · 남양주시 옥외광고업 현황",LINKS.bizData,"엑셀 내려받기"],
          ["남양주시 특정구역 지정 고시",LINKS.zone,"특정구역·정비시범구역"],
          ["남양주시 현수막 지정게시대 현황",LINKS.banner,"게시대 위치"],
-         ["찾기쉬운 생활법령 · 옥외광고물",LINKS.easylaw,"법제처 생활법령"],
-         ["월간 팝사인(업계 소식)",LINKS.popsign,"옥외광고 업계 동향·제도 변경 기사"]]
+         ["찾기쉬운 생활법령 · 옥외광고물",LINKS.easylaw,"법제처 생활법령"]]
         .map(([t,u,d])=>`<a class="lk" href="${u}" target="_blank" rel="noopener"><b>${t}</b><span>${d}</span></a>`).join("")}
     </div>`;
 }
