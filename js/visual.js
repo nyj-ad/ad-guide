@@ -216,7 +216,7 @@ const sel = (k,label,opts) => `<label class="fld">${label}<select data-k="${k}">
 function render(el){
   const head = `<h2>${typeof sign==="function"?sign("visual"):""}그림으로 보는 간판 설치기준</h2>
     <p class="lead">간판 종류와 크기를 넣으면 건물 그림 위에 기준 범위와 내 간판을 함께 보여 드립니다.</p>`;
-  if (VG.err){ el.innerHTML = head + `<div class="note warn">기준 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 보시거나 담당 부서(${CONTACT.tel})로 문의해 주십시오.</div>`; return; }
+  if (VG.err){ el.innerHTML = head + `<div class="note warn">기준 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 보시거나 담당 부서로 문의해 주십시오.</div>`; return; }
   if (!VG.data){ el.innerHTML = head + `<p class="lead">기준 자료를 불러오는 중입니다…</p>`; load().then(()=>{ if(location.hash==="#visual") render(el); }); return; }
   const D = VG.data, valid = inputsValid();
   const ev = valid ? evaluate() : null;
@@ -274,7 +274,7 @@ function render(el){
     </div>
     <div class="vg-step"><span>2</span><b>가게가 어느 구역에 있나요?</b></div>
     <div class="tabs vg-reg" role="group" aria-label="구역 선택">${regions.map(([k,n])=>`<button class="${V.region===k?"on":""}" data-reg="${k}" aria-pressed="${V.region===k}">${esc(n)}</button>`).join("")}</div>
-    <p class="vg-help">${esc(M.zone_help||"")} ${M.zone_help_url?`내 가게가 해당하는지는 <a href="${esc(M.zone_help_url)}" target="_blank" rel="noopener">${esc(M.zone_help_link||"자료")}</a>나 전화(${CONTACT.tel})로 확인해 주십시오.`:""}</p>
+    <p class="vg-help">${esc(M.zone_help||"")} ${M.zone_help_url?`내 가게가 해당하는지는 <a href="${esc(M.zone_help_url)}" target="_blank" rel="noopener">${esc(M.zone_help_link||"자료")}</a>를 보시거나 담당 부서에 확인해 주십시오.`:""}</p>
     <div class="vg-step"><span>3</span><b>건물과 간판 크기를 넣어 보세요</b></div>
     <div class="tabs vg-pre" role="group" aria-label="설명용 예시">${PRESETS[V.type].map((p,i)=>`<button data-pre="${i}" title="${esc(p.d)}">${esc(p.n)}</button>`).join("")}</div>
     <p class="vg-help">위 버튼은 이해를 돕기 위한 <b>설명용 예시</b>이며 실제 허가·신고 사례가 아닙니다.</p>
@@ -295,7 +295,7 @@ function render(el){
       ${cmp}
       <ul class="vg-foot">
         ${(M.uncertain_regions||[]).includes(V.region)&&!M.sample?`<li>구역을 모르는 상태라 경기도 조례 일반 기준만 비교했습니다. 특정구역 안이면 입체형 설치, 글자 크기 등 기준이 더해집니다.</li>`:""}
-        ${(M.no_verdict_regions||[]).includes(V.region)?`<li>정비시범구역은 별도 고시의 표시방법을 따르며, 그 내용은 아직 확인하지 못했습니다. 담당 부서(${CONTACT.tel})에 문의해 주십시오.</li>`:""}
+        ${(M.no_verdict_regions||[]).includes(V.region)?`<li>정비시범구역은 별도 고시의 표시방법을 따르며, 그 내용은 아직 확인하지 못했습니다. 담당 부서에 문의해 주십시오.</li>`:""}
         <li>이해를 돕기 위한 안내이며 허가증이나 적합 확인서가 아닙니다. 허가·신고 여부는 담당 부서가 검토해 결정합니다.</li>
       </ul>
       <div class="vg-act"><button class="btn" id="vgPrint">${typeof ic==="function"?ic("file-down"):""} 인쇄·PDF로 저장</button>
@@ -304,7 +304,7 @@ function render(el){
     </div>` : ""}
     <h3 class="h3">${typeof ic==="function"?ic("search"):""} 기준 찾아보기 <small>검색형 안내 · AI 챗봇이 아닙니다</small></h3>
     <div class="vg-search"><input id="vgQ" value="${esc(V.q)}" placeholder="예) 돌출, 창문, 글자 크기, 입체형" aria-label="기준 검색어"></div>
-    <div id="vgHits">${q ? (hits.length ? `<ul class="vg-rows">${hits.map(r=>rowHtml({r,src:D.sources[r.source],s:r.status==="unverified"?"none":"info",d:"적용: "+D.regions[r.region]})).join("")}</ul>` : `<p class="vg-help">확인된 기준 자료에서 찾지 못했습니다. 근거 없이 답하지 않으니 담당 부서(${CONTACT.tel})에 문의해 주십시오.</p>`) : `<p class="vg-help">확인해 둔 기준 ${D.rules.length}건 안에서만 찾아 보여 드립니다.</p>`}</div>
+    <div id="vgHits">${q ? (hits.length ? `<ul class="vg-rows">${hits.map(r=>rowHtml({r,src:D.sources[r.source],s:r.status==="unverified"?"none":"info",d:"적용: "+D.regions[r.region]})).join("")}</ul>` : `<p class="vg-help">확인된 기준 자료에서 찾지 못했습니다. 근거 없이 답하지 않으니 담당 부서에 문의해 주십시오.</p>`) : `<p class="vg-help">확인해 둔 기준 ${D.rules.length}건 안에서만 찾아 보여 드립니다.</p>`}</div>
     ${H && M.compare ? `<details class="vg-hist"><summary>이 그림 안내는 어떻게 만들었나요?</summary><div class="a">
       <p>과거 실무 도해 자료(${esc(H.source_title)})가 건물 사진 위에 <b>빨간색으로 한도</b>, <b>초록색으로 기준 치수</b>를 그려 설명한 방식을 참고해 그림 안내를 만들었습니다. 그 자료의 사진과 수치는 쓰지 않았습니다.</p>
       <table class="vg-tbl"><thead><tr><th scope="col">항목</th><th scope="col">과거 자료(2005년, 참고만)</th><th scope="col">지금 확인한 기준</th></tr></thead><tbody>

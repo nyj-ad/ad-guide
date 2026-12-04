@@ -29,12 +29,16 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
   const mk = async opt => { const c = await b.newContext(opt); const p = await c.newPage(); p.on("pageerror",e=>errs.push(e.message)); return p; };
   const p = await mk({viewport:{width:1200,height:900}});
   await p.goto(BASE); await p.waitForSelector(".card");
-  t("첫 화면: 메뉴 카드 9개", (await p.locator(".card").count())===9);
+  t("첫 화면: 메뉴 카드 8개(문의처 카드 없음)", (await p.locator(".card").count())===8);
+  t("첫 화면: 전화번호·부서명 미표시", !/031-590|퇴계원|도시건축과/.test(await p.locator("body").innerText()));
   t("첫 화면: 주요 버튼 '내 간판 설치기준 알아보기'", await p.getByText("내 간판 설치기준 알아보기").isVisible());
   for (const h of ["diagnose","standards","documents","process","fees","biz","faq","contact","ai"]) {
     await p.goto(BASE+"#"+h); await p.waitForTimeout(250);
     t(`기존 화면 #${h} 열림`, (await p.locator("#app h2").count())>0);
+    t(`#${h}: 전화번호·부서명 미표시`, !/031-590|퇴계원|도시건축과/.test(await p.locator("body").innerText()));
   }
+  await p.goto(BASE+"#contact"); await p.waitForTimeout(250);
+  t("문의·신청 경로 화면: 제목 표시", (await p.locator("#app h2").innerText()).includes("문의·신청 경로"));
   // 수수료 계산기 회귀: 가로형 5.8×1.5m = 8.7㎡ → 6,000원 (조례 별표 3)
   await p.goto(BASE+"#fees"); await p.waitForSelector(".calc");
   const ins = p.locator(".calc input[type=number]"); await ins.nth(0).fill("5.8"); await ins.nth(1).fill("1.5"); await p.waitForTimeout(200);
