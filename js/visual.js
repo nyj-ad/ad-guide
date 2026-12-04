@@ -113,7 +113,7 @@ function inputsValid(){
 }
 
 /* ---------- 그림(SVG) ---------- */
-const C = { wall:"#eef1f8", line:"#c5cde0", win:"#cfe0ff", ok:"#14a36b", bad:"#d43b3b", sign:"#3f6ef5", ink:"#30364a" };
+const C = { wall:"#eef1f8", line:"#c5cde0", win:"#cfe0ff", ok:"#0f7b51", bad:"#d43b3b", sign:"#3f6ef5", ink:"#30364a" };
 function defs(id){
   return `<defs><pattern id="${id}h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fde3e3"/><rect width="3" height="6" fill="${C.bad}"/></pattern>
   <pattern id="${id}g" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e3f6ee"/><circle cx="4" cy="4" r="1.1" fill="${C.ok}"/></pattern></defs>`;
@@ -141,7 +141,7 @@ function drawWall(){
         for(let i=0;i<cols;i++) s+=`<rect x="${bx+i*gap+gap*0.12}" y="${wy}" width="${gap*0.76}" height="${Math.max(4,wh)}" rx="2" fill="${C.win}" stroke="#a9c1f5" stroke-width="1"/>`;
       }
     }
-    s+=`<text x="${bx-8}" y="${(top+base)/2+4}" font-size="10.5" fill="#8a90a3" text-anchor="end">${f}층</text>`;
+    s+=`<text x="${bx-8}" y="${(top+base)/2+4}" font-size="10.5" fill="#686e83" text-anchor="end">${f}층</text>`;
   }
   // 기준 범위(설치하는 층의 창문 사이 벽면 × 건물 가로폭)
   const fTop=gy-V.floor*FH*sc, ax=bx, ay=fTop, aw=bw*sc, ah=band*sc;
@@ -163,7 +163,7 @@ function drawSide(limit){
   const over=Math.max(0,d-lim);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="건물 옆모습 그림. 간판이 벽에서 ${fmt(V.signD)}센티미터 튀어나온 모습">${defs("vs")}
     <rect x="${wx-22}" y="8" width="22" height="100" fill="${C.wall}" stroke="${C.line}"/>
-    <text x="${wx-11}" y="64" font-size="10" fill="#8a90a3" text-anchor="middle">벽</text>
+    <text x="${wx-11}" y="64" font-size="10" fill="#686e83" text-anchor="middle">벽</text>
     <rect x="${wx}" y="40" width="${lim*sc}" height="36" fill="url(#vsg)" stroke="${C.ok}" stroke-dasharray="4 3"/>
     <rect x="${wx}" y="44" width="${Math.min(d,lim)*sc}" height="28" fill="${C.sign}"/>
     ${over?`<rect x="${wx+lim*sc}" y="44" width="${over*sc}" height="28" fill="url(#vsh)" stroke="${C.bad}"/>`:""}
@@ -179,7 +179,7 @@ function drawProj(limits){
     if(me) s+=`<rect x="${bx}" y="${top}" width="${bw}" height="${base-top}" fill="#dfe8ff"/>`;
     s+=`<line x1="${bx}" x2="${wallX}" y1="${top}" y2="${top}" stroke="${C.line}"/>`;
     for(let i=0;i<2;i++) s+=`<rect x="${bx+bw*(0.12+i*0.46)}" y="${top+0.8*sc}" width="${bw*0.3}" height="${Math.max(4,(base-top)-1.2*sc)}" rx="2" fill="${C.win}" stroke="#a9c1f5"/>`;
-    s+=`<text x="${bx-6}" y="${(top+base)/2+4}" font-size="10.5" font-weight="${me?700:400}" fill="${me?C.sign:"#8a90a3"}" text-anchor="end">${f}층</text>`; }
+    s+=`<text x="${bx-6}" y="${(top+base)/2+4}" font-size="10.5" font-weight="${me?700:400}" fill="${me?C.sign:"#686e83"}" text-anchor="end">${f}층</text>`; }
   const minB=limits.bottom, maxOut=limits.out/100;
   // 기준 범위: 지면에서 minB 이상 ~ 건물 벽면 높이, 벽에서 maxOut 이내
   const zy=by, zh=Math.max(0,bh-minB*sc);
@@ -189,7 +189,7 @@ function drawProj(limits){
   s+=`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="url(#vph)" stroke="${C.bad}" stroke-width="1.5"/>`;
   s+=`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="${C.sign}" clip-path="url(#vpc)"/>`;
   s+=`<line x1="${padL-20}" x2="${W-20}" y1="${gy}" y2="${gy}" stroke="${C.ink}" stroke-width="2"/>`;
-  s+=`<text x="${W-24}" y="${gy+16}" font-size="10.5" fill="#8a90a3" text-anchor="end">${V.sidewalk==="yes"?"인도":"인도 없는 도로"}</text>`;
+  s+=`<text x="${W-24}" y="${gy+16}" font-size="10.5" fill="#686e83" text-anchor="end">${V.sidewalk==="yes"?"인도":"인도 없는 도로"}</text>`;
   const px=wallX+maxOut*sc+26;
   s+=`<circle cx="${px}" cy="${gy-1.6*sc}" r="${0.14*sc+3}" fill="#9aa3b8"/><rect x="${px-0.2*sc-2}" y="${gy-1.45*sc+4}" width="${0.4*sc+4}" height="${1.45*sc-4}" rx="4" fill="#9aa3b8"/>`;
   s+=dim(px+24,gy-minB*sc,px+24,gy,`지면에서 ${fmt(minB)}m`,C.ok,"right");
@@ -307,7 +307,7 @@ function render(el){
     <div id="vgHits">${q ? (hits.length ? `<ul class="vg-rows">${hits.map(r=>rowHtml({r,src:D.sources[r.source],s:r.status==="unverified"?"none":"info",d:"적용: "+D.regions[r.region]})).join("")}</ul>` : `<p class="vg-help">확인된 기준 자료에서 찾지 못했습니다. 근거 없이 답하지 않으니 담당 부서(${CONTACT.tel})에 문의해 주십시오.</p>`) : `<p class="vg-help">확인해 둔 기준 ${D.rules.length}건 안에서만 찾아 보여 드립니다.</p>`}</div>
     ${H && M.compare ? `<details class="vg-hist"><summary>이 그림 안내는 어떻게 만들었나요?</summary><div class="a">
       <p>과거 실무 도해 자료(${esc(H.source_title)})가 건물 사진 위에 <b>빨간색으로 한도</b>, <b>초록색으로 기준 치수</b>를 그려 설명한 방식을 참고해 그림 안내를 만들었습니다. 그 자료의 사진과 수치는 쓰지 않았습니다.</p>
-      <table class="vg-tbl"><thead><tr><th>항목</th><th>과거 자료(2005년, 참고만)</th><th>지금 확인한 기준</th></tr></thead><tbody>
+      <table class="vg-tbl"><thead><tr><th scope="col">항목</th><th scope="col">과거 자료(2005년, 참고만)</th><th scope="col">지금 확인한 기준</th></tr></thead><tbody>
         <tr><td>가로</td><td>${esc((H.items.find(i=>i.id==="H-05")||{}).extracted_rule||"")}</td><td>${esc((D.rules.find(r=>r.id===M.compare.width)||{}).rule||"")}</td></tr>
         <tr><td>세로</td><td>${esc((H.items.find(i=>i.id==="H-02")||{}).extracted_rule||"")}</td><td>${esc((D.rules.find(r=>r.id===M.compare.height)||{}).rule||"")}</td></tr>
         <tr><td>돌출</td><td>${esc((H.items.find(i=>i.id==="H-04")||{}).extracted_rule||"")}</td><td>${esc((D.rules.find(r=>r.id===M.compare.proj)||{}).rule||"")}</td></tr>

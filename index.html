@@ -17,13 +17,13 @@
   --soft:#f2f4f9;
   --line:#e4e7ef;
   --text:#1b1e2b;
-  --muted:#6b7186;
-  --blue:#3f6ef5;
-  --purple:#7b5cf0;
-  --grad:linear-gradient(135deg,#3f6ef5 0%,#7b5cf0 100%);
+  --muted:#686e83;
+  --blue:#2c5ff4;
+  --purple:#6f4def;
+  --grad:linear-gradient(135deg,#2c5ff4 0%,#6f4def 100%);
   --blue-soft:#eef3ff;
   --purple-soft:#f3efff;
-  --ok:#14a36b;  --ok-soft:#e9f8f1;
+  --ok:#0f7b51;  --ok-soft:#e9f8f1;
   --warn:#b26a00; --warn-soft:#fff6e6;
   --radius:18px;
   --shadow:0 1px 2px rgba(20,24,40,.04),0 6px 20px rgba(20,24,40,.06);
@@ -55,7 +55,7 @@ main{flex:1;padding:36px 0 60px}
 .hero p{color:var(--muted);margin-top:12px}
 .search{max-width:560px;margin:26px auto 0;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 18px;border-radius:16px}
 .search input{flex:1;min-width:0;width:100%;background:none;border:0;outline:0;color:var(--text);font-size:16px;font-family:inherit}
-.search input::placeholder{color:#a3a8b8}
+.search input::placeholder{color:#686e83}
 .search button{border:0;border-radius:12px;padding:11px 20px;white-space:nowrap;flex-shrink:0;background:var(--grad);color:#fff;font-weight:700}
 .cta{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;margin-bottom:22px;background:linear-gradient(135deg,var(--blue-soft),var(--purple-soft));border-color:#dfe3fb}
 .cta h2{font-size:19px}
@@ -85,9 +85,9 @@ main{flex:1;padding:36px 0 60px}
 .btn.primary{background:var(--grad);border:0;color:#fff;font-weight:700}
 .btn:disabled{opacity:.4;cursor:default}
 .check{display:inline-block;font-size:12px;font-weight:500;color:var(--muted);background:var(--soft);border:1px solid var(--line);padding:1px 8px;border-radius:999px;vertical-align:middle}
-.law{font-size:12.5px;color:#8a90a3;margin-top:8px}
+.law{font-size:12.5px;color:#686e83;margin-top:8px}
 .note{padding:14px 18px;border-radius:12px;background:var(--blue-soft);border:1px solid #d6e0fd;font-size:14px;color:#2c4aa8;margin-top:16px}
-.note.warn{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px 0;color:#8a90a3;font-size:12.5px;line-height:1.6}
+.note.warn{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px 0;color:#686e83;font-size:12.5px;line-height:1.6}
 .note.warn b{color:var(--muted);font-weight:500}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 .tbl th,.tbl td{border:1px solid var(--line);padding:11px 12px;text-align:left;vertical-align:top}
@@ -126,7 +126,7 @@ main{flex:1;padding:36px 0 60px}
 .tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
 .std{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .std .box{padding:18px;border-radius:14px;border:1px solid var(--line);background:#fff}
-.std .box h4{font-size:14px;margin-bottom:8px}
+.std .box h3{font-size:14px;margin-bottom:8px}
 .std .box ul{padding-left:18px;font-size:14px;color:var(--muted)}
 .std .box.full{grid-column:1/-1;background:var(--soft)}
 .cl{list-style:none;display:grid;gap:10px}
@@ -140,7 +140,7 @@ main{flex:1;padding:36px 0 60px}
 .flow::before{content:"";position:absolute;left:17px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--blue),var(--purple));opacity:.35}
 .flow li{position:relative;margin-bottom:14px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:#fff}
 .flow li::before{content:attr(data-n);position:absolute;left:-44px;top:14px;width:36px;height:36px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff}
-.flow h4{font-size:15.5px}
+.flow h3{font-size:15.5px}
 .flow p{font-size:14px;color:var(--muted)}
 .faq details{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:10px;overflow:hidden}
 .faq summary{list-style:none;padding:16px 18px;font-weight:700;cursor:pointer;display:flex;gap:10px}
@@ -174,7 +174,7 @@ main{flex:1;padding:36px 0 60px}
 .calc-out ul{list-style:none;font-size:13.5px;display:grid;gap:6px;border-top:1px dashed var(--line);padding-top:10px}
 .calc-out li{display:flex;justify-content:space-between;gap:10px;color:var(--muted)}
 .calc-out li b{color:var(--text);white-space:nowrap}
-.calc-out small{font-size:12px;color:#8a90a3;margin-top:auto}
+.calc-out small{font-size:12px;color:#686e83;margin-top:auto}
 .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
 .qk{display:flex;flex-direction:column;gap:2px;padding:16px 18px;text-decoration:none;color:var(--text);text-align:left;font-size:15px}
 .qk span{font-size:13px;color:var(--muted)}
@@ -183,7 +183,8 @@ main{flex:1;padding:36px 0 60px}
 .lk{display:flex;flex-direction:column;padding:13px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--text);background:#fff;font-size:14.5px}
 .lk span{font-size:12.5px;color:var(--muted)}
 .lk:hover{border-color:#c7d3fb;background:#fafbff}
-:focus-visible{outline:3px solid rgba(63,110,245,.45);outline-offset:2px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.search:focus-within{outline:3px solid var(--blue);outline-offset:2px}
 .skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 14px;border-radius:8px;z-index:99}
 .skip:focus{left:12px}
 @media (max-width:720px){.calc,.quick,.links{grid-template-columns:1fr}}
@@ -197,6 +198,7 @@ main{flex:1;padding:36px 0 60px}
 @media (max-width:520px){.quick{grid-template-columns:1fr}}
 
 .biz-meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px;color:var(--muted);padding:12px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.biz-meta a{display:inline-flex;align-items:center;min-height:24px}
 .biz-meta b{color:var(--text)}
 .tabs button small{opacity:.7;font-size:11.5px;margin-left:2px}
 .bcount{font-size:14px;color:var(--muted);margin:6px 0 10px}
@@ -208,7 +210,7 @@ main{flex:1;padding:36px 0 60px}
 .bbiz{font-size:13.5px;color:var(--text)}
 .baddr{font-size:13px;color:var(--muted)}
 .bmap{display:flex;gap:12px;font-size:13px;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
-.bmap a{text-decoration:none}
+.bmap a{text-decoration:none;display:inline-flex;align-items:center;min-height:24px}
 
 @media (max-width:520px){
   .ci{height:20px}
@@ -237,7 +239,7 @@ main{flex:1;padding:36px 0 60px}
 
 /* 7. 푸터 — 카피라이트 고정 */
 footer{border-top:1px solid var(--line);background:#fff;padding:26px 0;text-align:center;font-size:13px;color:var(--muted)}
-footer .upd{font-size:12px;color:#9aa0b2;margin-top:6px}
+footer .upd{font-size:12px;color:#686e83;margin-top:6px}
 @media (max-width:720px){
   .std,.contact{grid-template-columns:1fr}
   .panel{padding:22px 18px}
@@ -299,11 +301,11 @@ p,li,.a,summary{text-wrap:pretty}
 .ai-box ul{list-style:none;display:grid;gap:6px;font-size:14px;color:var(--text)}
 .ai-box li{position:relative;padding-left:14px;line-height:1.55}
 .ai-box li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--purple)}
-.ai-box small{display:block;margin-top:10px;font-size:12px;color:#8a90a3}
+.ai-box small{display:block;margin-top:10px;font-size:12px;color:#686e83}
 .ai-call{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px;padding:18px 20px;border-radius:14px;border:1px solid #dfe3fb;background:linear-gradient(135deg,var(--blue-soft),var(--purple-soft))}
 .ai-call p{font-size:13.5px;color:var(--muted);margin-top:2px}
 .ai-call .btn{white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.ai-law{margin-top:16px;font-size:12.5px;color:#8a90a3;line-height:1.6}
+.ai-law{margin-top:16px;font-size:12.5px;color:#686e83;line-height:1.6}
 @media (max-width:720px){.ai-grid{grid-template-columns:1fr}.ai-call{flex-direction:column;align-items:stretch}.ai-call .btn{justify-content:center}}
 @media (max-width:520px){.ai-badge{font-size:12.5px;gap:6px}.ai-box{padding:16px}.ai-box ul{font-size:13.5px}.ai-h{font-size:15px}}
 
@@ -334,23 +336,23 @@ p,li,.a,summary{text-wrap:pretty}
 .vg-legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .vg-legend li{display:flex;align-items:center;gap:6px}
 .lg{width:14px;height:14px;border-radius:3px;display:inline-block;flex-shrink:0}
-.lg.g{background:#e3f6ee;border:1.5px dashed #14a36b}.lg.b{background:#3f6ef5}.lg.r{background:repeating-linear-gradient(45deg,#d43b3b 0 3px,#fde3e3 3px 6px)}
+.lg.g{background:#e3f6ee;border:1.5px dashed #0f7b51}.lg.b{background:#3f6ef5}.lg.r{background:repeating-linear-gradient(45deg,#d43b3b 0 3px,#fde3e3 3px 6px)}
 .vg-result{margin-top:18px;padding:18px}.vg-result .big{font-size:20px;line-height:1.35}
 .vg-result.p{background:#fff3f3;border-color:#f3c4c4}.vg-result.p .big{color:#b02020}
 .vg-cond{font-size:14px;color:var(--text);padding:12px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line);margin-bottom:12px}
 .vg-rows{list-style:none;display:grid;gap:8px}
 .vg-row{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;border-left-width:4px}
-.vg-row.ok{border-left-color:#14a36b}.vg-row.bad{border-left-color:#d43b3b}.vg-row.need{border-left-color:#c9cedc}.vg-row.info{border-left-color:#c7d3fb}
+.vg-row.ok{border-left-color:#0f7b51}.vg-row.bad{border-left-color:#d43b3b}.vg-row.need{border-left-color:#c9cedc}.vg-row.info{border-left-color:#c7d3fb}
 .vg-row b{font-size:14.5px}.vg-row p{font-size:14px;line-height:1.55}.vg-row em{font-style:normal;color:var(--muted);font-size:13px}
 .vg-badge{flex-shrink:0;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;margin-top:1px}
-.vg-badge.ok{background:var(--ok-soft);color:#0c7a4e}.vg-badge.bad{background:#fde3e3;color:#b02020}.vg-badge.need{background:var(--soft);color:#7a8094}.vg-badge.info{background:var(--blue-soft);color:#2c4aa8}
+.vg-badge.ok{background:var(--ok-soft);color:#0c7a4e}.vg-badge.bad{background:#fde3e3;color:#b02020}.vg-badge.need{background:var(--soft);color:#686e83}.vg-badge.info{background:var(--blue-soft);color:#2c4aa8}
 .vg-exc{font-size:13px!important;color:var(--muted)}
-.vg-src{display:block;font-size:12px;color:#8a90a3;margin-top:4px}
-.vg-foot{list-style:none;margin-top:16px;display:grid;gap:3px;font-size:11.5px;color:#9aa0b2;line-height:1.55}
+.vg-src{display:block;font-size:12px;color:#686e83;margin-top:4px}
+.vg-foot{list-style:none;margin-top:16px;display:grid;gap:3px;font-size:11.5px;color:#686e83;line-height:1.55}
 .vg-foot li{position:relative;padding-left:12px}
 .vg-foot li::before{content:"";position:absolute;left:2px;top:.72em;width:4px;height:4px;border-radius:50%;background:#b9bfd0}
 .vg-foot b{font-weight:400}
-.vg-more{margin-top:8px;font-size:12.5px;color:#8a90a3}
+.vg-more{margin-top:8px;font-size:12.5px;color:#686e83}
 .vg-more summary{cursor:pointer;padding:4px 2px}
 .vg-more .vg-rows{margin-top:6px}
 .vg-more .vg-row{background:#fafbfd}
@@ -518,7 +520,7 @@ const SIGN_ART = {
     <ellipse cx="48" cy="89" rx="36" ry="3.5" fill="#1e2a5a" opacity=".08"/>
     <rect x="20" y="14" width="50" height="74" rx="2" fill="#eef2fa" stroke="#c9d6f2" stroke-width="1.5"/>
     <rect x="27" y="21" width="14" height="11" rx="1.5" fill="#c9d6f2"/><rect x="49" y="21" width="14" height="11" rx="1.5" fill="#c9d6f2"/>
-    <rect x="25" y="38" width="40" height="13" rx="2" fill="#e3f6ee" stroke="#14a36b" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <rect x="25" y="38" width="40" height="13" rx="2" fill="#e3f6ee" stroke="#0f7b51" stroke-width="1.5" stroke-dasharray="3 2"/>
     <rect x="29" y="41" width="32" height="8" rx="2" fill="url(#${u}g)"/>
     <rect x="27" y="57" width="14" height="11" rx="1.5" fill="#c9d6f2"/><rect x="49" y="57" width="14" height="11" rx="1.5" fill="#c9d6f2"/>
     <rect x="38" y="72" width="14" height="16" rx="1.5" fill="#b4c3e6"/>
@@ -700,7 +702,7 @@ function renderHome(){
       <p>광고물은 반드시 허가(신고)를 마친 뒤에<br class="br-m"> 설치해야 합니다.</p>
       <a class="ai-badge" href="#ai" aria-label="AI 활용 안내 자세히 보기"><span class="ai-tag">${ic("sparkles")}AI 활용</span><span class="ai-txt">AI의 도움을 받아 만든 안내 페이지입니다</span>${ic("chevron-right","ai-go")}</a>
       <form class="search glass" onsubmit="event.preventDefault()">
-        <input id="q" placeholder="예) 돌출간판, 서류, 수수료" autocomplete="off">
+        <input id="q" placeholder="예) 돌출간판, 서류, 수수료" autocomplete="off" aria-label="안내 내용 검색">
         <button type="submit">찾기</button>
       </form>
     </section>
@@ -895,10 +897,10 @@ function drawStandards(el){
     <p class="lead">광고물 종류를 고르면 허가·신고 기준을 보여드립니다.</p>
     <div class="tabs">${STD.map((x,i)=>`<button class="${i===stdTab?'on':''}" data-i="${i}">${x.n}</button>`).join("")}</div>
     <div class="std">
-      <div class="box full"><h4>정의</h4><p style="color:var(--muted);font-size:14px">${s.def}</p></div>
-      <div class="box"><h4><span class="tag p">허가</span> 이런 경우 허가를 받습니다</h4>${li(s.p)}</div>
-      <div class="box"><h4><span class="tag s">신고</span> 이런 경우 신고합니다</h4>${li(s.s)}</div>
-      ${s.x?`<div class="box full"><h4><span class="tag x">제외</span> 허가·신고 제외</h4><p style="color:var(--muted);font-size:14px">${s.x}</p></div>`:""}
+      <div class="box full"><h3>정의</h3><p style="color:var(--muted);font-size:14px">${s.def}</p></div>
+      <div class="box"><h3><span class="tag p">허가</span> 이런 경우 허가를 받습니다</h3>${li(s.p)}</div>
+      <div class="box"><h3><span class="tag s">신고</span> 이런 경우 신고합니다</h3>${li(s.s)}</div>
+      ${s.x?`<div class="box full"><h3><span class="tag x">제외</span> 허가·신고 제외</h3><p style="color:var(--muted);font-size:14px">${s.x}</p></div>`:""}
     </div>
     <p class="law">근거: 「옥외광고물 등의 관리와 옥외광고산업 진흥에 관한 법률 시행령」 제3조(분류), 제4조(허가 대상), 제5조(신고 대상)</p>
     <div class="note"><b>공통 유의사항</b><br>
@@ -969,15 +971,15 @@ function drawProcess(el){
   el.innerHTML = `<h2>${sign("route")}처리 절차 및 처리 기간</h2>
     <p class="lead">설치 전 상담부터 허가증(신고필증) 교부까지의 흐름입니다.</p>
     <ol class="flow">
-      <li data-n="1"><h4>사전 상담 · 업체 선정</h4><p>자가진단 결과와 설치 위치·크기를 가지고 담당 부서와 상담하고, <a href="${LINKS.bizNow}" target="_blank" rel="noopener">등록된 옥외광고사업자</a>를 정합니다.</p></li>
-      <li data-n="2"><h4>신청서 및 구비서류 제출</h4><p>${CONTACT.office} ${CONTACT.dept}에 방문하거나 <a href="${LINKS.gov24}" target="_blank" rel="noopener">정부24</a>로 온라인 신청합니다. (광고주 또는 옥외광고업자)</p></li>
-      <li data-n="3"><h4>서류 검토 · 현장 확인</h4><p>표시방법 적합 여부를 검토하고, 필요 시 현장을 확인합니다. 심의 대상은 옥외광고심의위원회 심의를 거칩니다.</p></li>
-      <li data-n="4"><h4>수수료 납부</h4><p>신청 시 발급되는 고지서로 수수료를 납부합니다. 안전점검 대상은 안전점검 수수료를 별도로 납부합니다. <a href="#fees">수수료 계산하기 →</a></p></li>
-      <li data-n="5"><h4>허가증 · 신고필증 교부</h4><p>교부받은 뒤에 광고물을 설치합니다.</p></li>
-      <li data-n="6"><h4>설치 및 실명제 표시</h4><p>등록된 옥외광고사업자가 설치하고, 광고물에 표시자·제작자 등을 알리는 실명 표시를 부착합니다.</p></li>
+      <li data-n="1"><h3>사전 상담 · 업체 선정</h3><p>자가진단 결과와 설치 위치·크기를 가지고 담당 부서와 상담하고, <a href="${LINKS.bizNow}" target="_blank" rel="noopener">등록된 옥외광고사업자</a>를 정합니다.</p></li>
+      <li data-n="2"><h3>신청서 및 구비서류 제출</h3><p>${CONTACT.office} ${CONTACT.dept}에 방문하거나 <a href="${LINKS.gov24}" target="_blank" rel="noopener">정부24</a>로 온라인 신청합니다. (광고주 또는 옥외광고업자)</p></li>
+      <li data-n="3"><h3>서류 검토 · 현장 확인</h3><p>표시방법 적합 여부를 검토하고, 필요 시 현장을 확인합니다. 심의 대상은 옥외광고심의위원회 심의를 거칩니다.</p></li>
+      <li data-n="4"><h3>수수료 납부</h3><p>신청 시 발급되는 고지서로 수수료를 납부합니다. 안전점검 대상은 안전점검 수수료를 별도로 납부합니다. <a href="#fees">수수료 계산하기 →</a></p></li>
+      <li data-n="5"><h3>허가증 · 신고필증 교부</h3><p>교부받은 뒤에 광고물을 설치합니다.</p></li>
+      <li data-n="6"><h3>설치 및 실명제 표시</h3><p>등록된 옥외광고사업자가 설치하고, 광고물에 표시자·제작자 등을 알리는 실명 표시를 부착합니다.</p></li>
     </ol>
     <div class="tbl-wrap"><table class="tbl">
-      <tr><th>구분</th><th>처리 기간</th><th>비고</th></tr>
+      <tr><th scope="col">구분</th><th scope="col">처리 기간</th><th scope="col">비고</th></tr>
       <tr><td><span class="tag p">허가</span></td><td><b>${val(PERIOD.permit)}</b></td><td>법정처리기간(남양주시 민원편람)</td></tr>
       <tr><td><span class="tag s">신고</span></td><td><b>${val(PERIOD.report)}</b></td><td>법정처리기간(남양주시 민원편람)</td></tr>
       <tr><td>심의 대상</td><td><b>${val(PERIOD.review)}</b></td><td>옥외광고심의위원회 심의를 거치는 경우(법 제3조제9항)</td></tr>
@@ -1074,7 +1076,7 @@ function drawFees(el){
     <div id="calcBox"></div>
     <h3 class="h3">① 허가·신고 수수료 <small>(조례 별표 3)</small></h3>
     <div class="tbl-wrap"><table class="tbl">
-      <tr><th>광고물 종류</th><th>구분</th><th>수수료</th></tr>
+      <tr><th scope="col">광고물 종류</th><th scope="col">구분</th><th scope="col">수수료</th></tr>
       ${(()=>{ const rows=[]; FEE_RULES.forEach(f=>{ rows.push([f.g,f.n,feeText(f)]); if(f.k==="balloon") rows.push([f.g,"옥상에 고정 / 지면에 설치","옥상간판 / 지주 이용 간판에 준함"]); });
          return rows.map((r,i)=>{ const first = i===0 || rows[i-1][0]!==r[0]; const span = rows.filter(x=>x[0]===r[0]).length;
            return `<tr>${first?`<td rowspan="${span}"><b>${r[0]}</b></td>`:""}<td>${r[1]}</td><td>${r[2]}</td></tr>`; }).join(""); })()}
@@ -1086,7 +1088,7 @@ function drawFees(el){
       · 돌출간판·지주 이용 간판은 양면일 경우 두 면을 합한 연면적으로 계산합니다.</div>
     <h3 class="h3">② 안전점검 수수료 <small>(조례 별표 4 · 안전점검 대상 광고물만)</small></h3>
     <div class="tbl-wrap"><table class="tbl">
-      <tr><th>광고물 종류</th><th>점검 대상</th><th>수수료(별표 4)</th></tr>
+      <tr><th scope="col">광고물 종류</th><th scope="col">점검 대상</th><th scope="col">수수료(별표 4)</th></tr>
       ${Object.values(SAFETY_RULES).map(s=>`<tr><td>${s.n}</td><td>${s.target}</td><td>${s.t1!==null?`${s.t1}㎡ 이하 ${won(s.f1)}<br>${s.t1}㎡ 초과 ${s.t2}㎡ 이하 ${won(s.f2)}`:`${s.min}㎡ 이상 ${s.t2}㎡ 이하 ${won(s.f2)}`}<br>${s.t2}㎡ 초과 시 1㎡마다 ${won(s.add)} 가산</td></tr>`).join("")}
     </table></div>
     <p class="law">근거: 「옥외광고물법」 제17조, 「남양주시 옥외광고물 등의 관리와 옥외광고산업 진흥에 관한 조례」(제2488호, 2025. 12. 29. 시행) 제25조, [별표 3], [별표 4]</p>
