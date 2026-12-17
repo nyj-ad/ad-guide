@@ -15,6 +15,15 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
   t("기준 데이터: 미확인 규칙에는 판정식 없음", reg.rules.filter(r=>r.status==="unverified").every(r=>!r.check));
   t("기준 데이터: 판정식 있는 규칙은 확인된 상태", reg.rules.filter(r=>r.check).every(r=>["verified","verified-secondary"].includes(r.status)));
   t("과거 자료: 전 항목 historical·미검증 표시", hist.items.every(i=>i.historical_reference===true && i.current_legal_status==="unverified"));
+  const idx = fs.readFileSync(path.join(root,"index.html"),"utf8");
+  t("외부 글꼴·스크립트 서버 호출 없음", !/(src|href)="https?:\/\/(fonts\.googleapis|fonts\.gstatic|cdn|unpkg|cdnjs)/.test(idx));
+  t("글꼴 파일을 저장소에서 직접 제공", fs.existsSync(path.join(root,"assets/fonts/fonts.css")) && fs.readdirSync(path.join(root,"assets/fonts/files")).length >= 100);
+  t("보안 정책(CSP) 선언 있음", /http-equiv="Content-Security-Policy"/.test(idx) && /connect-src 'self'/.test(idx));
+  t("스크립트가 꺼진 환경용 안내 문구 있음", /<noscript>[\s\S]*자바스크립트[\s\S]*<\/noscript>/.test(idx));
+  t("가로로 넘기는 표는 키보드로 접근 가능", (idx.match(/class="tbl-wrap"/g)||[]).length === (idx.match(/class="tbl-wrap" tabindex="0"/g)||[]).length);
+  t("공유용 설명(meta description) 있음", /<meta name="description" content="[^"]{20,}"/.test(idx));
+  const wf = fs.readFileSync(path.join(root,".github/workflows/update-biz.yml"),"utf8");
+  t("자동 갱신 작업: 외부 액션을 커밋 번호로 고정", (wf.match(/uses:\s*\S+@/g)||[]).length === (wf.match(/uses:\s*\S+@[0-9a-f]{40}/g)||[]).length);
   const code = ["index.html","js/visual.js","scripts/update_biz.py"].map(f=>fs.readFileSync(path.join(root,f),"utf8")).join("\n");
   t("API 키·토큰 문자열 없음", !/(sk-ant-|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{20,}|api[_-]?key\s*[:=]\s*["'][^"']{8,})/i.test(code));
   const vjs = fs.readFileSync(path.join(root,"js/visual.js"),"utf8");
@@ -129,6 +138,14 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
   await r.goto(BASE+"#visual"); await r.waitForTimeout(800);
   t("기준 자료를 못 불러오면 판정 없이 안내", /불러오지 못했습니다/.test(await r.locator("#app").innerText()) && (await r.locator("#vgResult").count())===0);
   t("화면 오류(JS 예외) 없음", errs.length===0, errs.join(" / "));
+  { const q = await mk({viewport:{width:360,height:740}}); const ext=[]; q.on("request",r=>{ if(!r.url().startsWith(new URL(BASE).origin)) ext.push(r.url()); });
+    await q.goto(BASE+"#fees"); await q.waitForTimeout(800);
+    t("하위 화면: 머리말 안내 이름이 대제목 역할", await q.evaluate(()=>document.getElementById("brandTitle").getAttribute("aria-level")==="1"));
+    t("체크·선택 단추 누름 영역 24px 이상", await q.evaluate(()=>[...document.querySelectorAll("input[type=checkbox],input[type=radio]")].every(e=>{const r=e.getBoundingClientRect();return r.width===0||(r.width>=24&&r.height>=24)})));
+    await q.goto(BASE+"#home"); await q.waitForTimeout(500);
+    t("첫 화면: 대제목은 본문 제목 하나", await q.evaluate(()=>!document.getElementById("brandTitle").hasAttribute("role") && document.querySelectorAll("h1").length===1));
+    t("화면을 여는 동안 외부 서버로 나가는 요청 없음", ext.length===0, ext.slice(0,2).join(", ")); }
+
   await b.close();
   console.log(out.join("\n")); console.log(`\n합계 ${out.length}건 · 통과 ${out.length-fail} · 실패 ${fail}`);
   process.exit(fail?1:0);

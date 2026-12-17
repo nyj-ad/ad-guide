@@ -127,6 +127,15 @@ def main():
     items = convert(data)
     if len(items) < MIN_ROWS:
         raise SystemExit(f"읽은 업체 수가 {len(items)}건으로 너무 적어 갱신을 중단합니다.")
+    # 잘못 읽은 자료가 그대로 공개되지 않도록 하는 안전장치(--force 로도 건너뛰지 않음)
+    no_addr = sum(1 for i in items if not i["addr"])
+    if no_addr > len(items) * 0.2:
+        raise SystemExit(f"주소가 빈 업체가 {no_addr}건으로 너무 많아 갱신을 중단합니다. 엑셀 서식이 바뀌었는지 확인하십시오.")
+    if any(len(i["name"]) > 60 or "<" in i["name"] + i["addr"] + i["biz"] for i in items):
+        raise SystemExit("업체명·주소에 비정상적인 값이 있어 갱신을 중단합니다.")
+    old_count = old.get("count") or 0
+    if old_count and len(items) < old_count * 0.7:
+        raise SystemExit(f"업체 수가 {old_count}건에서 {len(items)}건으로 30% 넘게 줄어 갱신을 중단합니다. 자료를 직접 확인하십시오.")
 
     out = {
         "title": title,
