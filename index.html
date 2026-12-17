@@ -104,6 +104,16 @@ main{flex:1;padding:36px 0 60px}
 .zn-map{height:420px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#eef1f6;z-index:0}
 .zn-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:10px}
 .zn-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.zn-v{margin-top:14px;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:#fff;border-left-width:6px}
+.zn-v b{font-size:17px}
+.zn-v p{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.6}
+.zn-v.in{border-left-color:#2c5ff4}.zn-v.need{border-left-color:#b4530a}.zn-v.out{border-left-color:#8a90a6}
+.zn-map{cursor:crosshair}
+.zn-next{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:14px}
+.zn-next b{font-weight:500}
+.zn-next .btn,.vg-mapgo .btn{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:9px 14px}
+.zn-step{display:flex;align-items:center;gap:10px;margin:20px 0 10px;font-size:16px}
+.zn-step span{width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;flex-shrink:0}
 .zn-info{margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .zn-info h3{font-size:18px;margin-bottom:2px}
 .zn-meta{font-size:13.5px;color:var(--muted);line-height:1.6}
@@ -411,7 +421,7 @@ p,li,.a,summary{text-wrap:pretty}
 @media (max-width:820px){.vg-sim{grid-template-columns:1fr}.vg-out{order:-1;position:sticky;top:68px;z-index:5;box-shadow:0 6px 18px rgba(20,24,40,.08)}.vg-pics svg{max-height:34vh}}
 @media (max-width:520px){.vg-in{padding:14px;gap:10px}.vg-row{flex-direction:column;gap:6px;padding:12px 14px}.vg-act .btn{flex:1 1 100%;text-align:center}.vg-legend{font-size:11.5px}}
 @media print{
-  header,footer,.home-btn,.steps,.pager,.vg-types,.vg-reg,.vg-pre,.vg-step,.vg-help,.vg-in,.vg-act,.vg-search,#vgHits,.vg-hist,.biz,.skip,.h3 small{display:none!important}
+  header,footer,.home-btn,.steps,.pager,.vg-types,.vg-reg,.vg-pre,.vg-step,.vg-help,.zn-next,.vg-in,.vg-act,.vg-search,#vgHits,.vg-hist,.biz,.skip,.h3 small{display:none!important}
   body{background:#fff}.panel{border:0;box-shadow:none;padding:0}.vg-sim{display:block}.vg-out{position:static;box-shadow:none}
   .vg-pics svg{max-height:70mm}.vg-row{break-inside:avoid}
   .vg-sum::after{content:"출력물은 안내 참고용이며 허가증·적합 확인서가 아닙니다. 경기도 남양주시";display:block;margin-top:10px;font-size:11px;color:#555}
@@ -933,6 +943,8 @@ function drawDiagnose(el){
       </div>
       ${docs?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="docState.mode='${r.c==='p'?'permit':'report'}';go('documents')">→ 다음: ${r.big} 구비서류 확인</button><button class="btn" onclick="calc.k='${({wall:wiz.ans.other?'wallHo':'wallH',proj:'proj',pole:'pole',roof:'roof',stand:'stand',banner:wiz.ans.fac30?'bfac':'banner',show:'show',balloon:'balloon',paper:'poster'})[wiz.type]||'wallH'}';go('fees')">${ic("calculator")} 수수료 계산해 보기</button></div>`:
       `<button class="btn primary" onclick="go('contact')">→ 담당 부서에 문의하기</button>`}
+      <div class="zn-next"><b>특정구역이면 간판 수량과 형태 기준이 더 엄격합니다.</b>
+        <button class="btn" onclick="go('zones')">${ic("map-pin")} 내 가게가 특정구역인지 지도에서 확인</button></div>
       <div class="note warn">자가진단은 참고용입니다. 지역·건물 여건, 심의 대상 여부에 따라 결과가 달라질 수 있으니 설치 전 반드시 담당 부서와 상담하시기 바랍니다.</div>
       ${bizBox("허가·신고 신청과 간판 설치는 등록된 옥외광고사업자에게 의뢰하면 서류 준비부터 도움을 받을 수 있습니다.")}`;
   }

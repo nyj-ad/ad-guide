@@ -275,6 +275,7 @@ function render(el){
     <div class="vg-step"><span>2</span><b>가게가 어느 구역에 있나요?</b></div>
     <div class="tabs vg-reg" role="group" aria-label="구역 선택">${regions.map(([k,n])=>`<button class="${V.region===k?"on":""}" data-reg="${k}" aria-pressed="${V.region===k}">${esc(n)}</button>`).join("")}</div>
     <p class="vg-help">${esc(M.zone_help||"")} ${M.zone_help_url?`내 가게가 해당하는지는 <a href="${esc(M.zone_help_url)}" target="_blank" rel="noopener">${esc(M.zone_help_link||"자료")}</a>를 보시거나 담당 부서에 확인해 주십시오.`:""}</p>
+    <p class="vg-help vg-mapgo"><button class="btn" data-go="zones">${typeof ic==="function"?ic("map-pin"):""} 어느 구역인지 모르면 지도에서 확인하기</button></p>
     <div class="vg-step"><span>3</span><b>건물과 간판 크기를 넣어 보세요</b></div>
     <div class="tabs vg-pre" role="group" aria-label="설명용 예시">${PRESETS[V.type].map((p,i)=>`<button data-pre="${i}" title="${esc(p.d)}">${esc(p.n)}</button>`).join("")}</div>
     <p class="vg-help">위 버튼은 이해를 돕기 위한 <b>설명용 예시</b>이며 실제 허가·신고 사례가 아닙니다.</p>

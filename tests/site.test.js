@@ -162,8 +162,27 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
     await q.goto(BASE+"#diagnose"); await q.waitForTimeout(500); if (await q.locator("#wr").count()) await q.click("#wr");
     await q.click('[data-t="wall"]'); await q.waitForTimeout(200);
     t("자가진단: 종류를 고르면 바로 2단계로 넘어가고 제목이 보임", await q.evaluate(()=>{const h=document.querySelector("#panel h3").getBoundingClientRect();return /2단계/.test(document.querySelector("#panel h3").innerText)&&h.top>=56&&h.bottom<=innerHeight;}));
+    await q.goto(BASE+"#visual"); await q.waitForTimeout(1200);
+    t("그림 안내: 구역 선택 아래에 지도 확인 단추", await q.locator('#panel [data-go="zones"]').count()===1);
+    await q.click('#panel [data-go="zones"]'); await q.waitForTimeout(1500);
+    t("그림 안내의 지도 단추를 누르면 특정구역 지도로 이동", await q.evaluate(()=>location.hash==="#zones"));
     await q.goto(BASE+"#zones"); await q.waitForTimeout(2500);
     t("특정구역 지도: 구역 11개 단추와 지도에 없는 구역 표", await q.evaluate(()=>document.querySelectorAll("[data-zn]").length===11 && document.querySelectorAll("#panel tbody tr").length===9));
+    { const J = await q.evaluate(()=>{ const z=window.__ZN, F=z.ZN.data.features, by=id=>F.find(f=>f.properties.id===id);
+        const cen=f=>{const r=f.geometry.coordinates[0];return [r.reduce((a,c)=>a+c[0],0)/r.length, r.reduce((a,c)=>a+c[1],0)/r.length];};
+        const k=(p)=>{const v=z.znJudge(p[0],p[1]);return v.kind+":"+(v.zone?v.zone.properties.id:"");};
+        const hp=by("hopyeong").geometry.coordinates[1], hc=[hp.reduce((a,c)=>a+c[0],0)/hp.length, hp.reduce((a,c)=>a+c[1],0)/hp.length];
+        return {inside:k(cen(by("byeollae"))), edge:k(by("jingeon").geometry.coordinates[0][5]), far:k([127.35,37.80]), check:k(cen(by("changhyeon"))), hole:k(hc)}; });
+      t("위치 판정: 지구 한가운데는 '안'", J.inside==="in:byeollae", J.inside);
+      t("위치 판정: 경계 위는 '확인 필요'", J.edge==="near:jingeon", J.edge);
+      t("위치 판정: 먼 곳은 '지도에 표시된 지구 밖'", J.far==="out:", J.far);
+      t("위치 판정: 고시와 다른 창현지구는 안쪽도 '확인 필요'", J.check==="near:changhyeon", J.check);
+      t("위치 판정: 지구 가운데 빈 곳은 '안'으로 판정하지 않음", !/^in:/.test(J.hole), J.hole); }
+    { await q.evaluate(()=>window.__ZN.ZN.map.fire("click",{latlng:L.latLng(37.80,127.35)})); await q.waitForTimeout(400);
+      const vt = await q.locator("#znVerdict").innerText();
+      t("지도를 누르면 판정 결과와 도로변 구간 안내 표시", /지도에 표시된 지구 밖/.test(vt) && /간선도로변/.test(vt), vt.slice(0,40));
+      const box = await q.locator("#znMap").boundingBox(); await q.mouse.click(box.x+box.width/2, box.y+box.height/2); await q.waitForTimeout(500);
+      t("지도를 실제로 눌러도 세 가지 결과 중 하나가 나옴", /안입니다|확인 필요|지구 밖/.test(await q.locator("#znVerdict").innerText())); }
     await q.click('[data-zn="jingeon"]'); await q.waitForTimeout(400);
     t("특정구역 지도: 구역을 고르면 기준 자료의 기준 표시", /신택지개발지구/.test(await q.locator("#znInfo").innerText()) && /1개/.test(await q.locator("#znInfo").innerText()));
     await q.click('[data-zn="changhyeon"]'); await q.waitForTimeout(300);
