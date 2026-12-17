@@ -189,9 +189,49 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
     t("특정구역 지도: 창현지구는 경계 확인 필요 표시", /경계 확인이 필요/.test(await q.locator("#znInfo").innerText()));
     await q.click("#znGo"); await q.waitForTimeout(800);
     t("특정구역 지도: 그림 안내로 넘어가면 그 구역 기준 적용", await q.evaluate(()=>location.hash==="#visual" && window.__VG.V.region==="zone-etc"));
-    { const tiles = ext.filter(u=>/tile\.openstreetmap\.org/.test(u)).length; const others = ext.filter(u=>!/tile\.openstreetmap\.org/.test(u)); ext.length = 0; others.forEach(u=>ext.push(u)); t("특정구역 지도: 배경 지도 외의 외부 요청 없음", others.length===0, others.slice(0,2).join(", ")); }
+    { const mapHost = /^https:\/\/(tile\.openstreetmap\.org|dapi\.kakao\.com|[a-z0-9.-]+\.daumcdn\.net|[a-z0-9.-]+\.kakaocdn\.net)\//; const others = ext.filter(u=>!mapHost.test(u)); ext.length = 0; others.forEach(u=>ext.push(u)); t("특정구역 지도: 지도 서비스 외의 외부 요청 없음", others.length===0, others.slice(0,2).join(", ")); }
     t("방문 통계 요청은 통계 서버로만 나감", stat.every(u=>/^https:\/\/nyj-ad\.goatcounter\.com\/count/.test(u)), stat.slice(0,2).join(", "));
     t("화면을 여는 동안 통계·배경 지도 외의 외부 요청 없음", ext.length===0, ext.slice(0,2).join(", ")); }
+  /* --- 카카오맵 경로 점검(가짜 SDK로 화면 동작만 확인. 실제 카카오 응답은 공개 주소에서 확인) --- */
+  { const FAKE = `(function(){
+      function LatLng(a,b){this.a=a;this.b=b} LatLng.prototype.getLat=function(){return this.a}; LatLng.prototype.getLng=function(){return this.b};
+      function Bounds(){this.n=0} Bounds.prototype.extend=function(){this.n++};
+      function Shape(o){this.o=o; (window.__shapes=window.__shapes||[]).push(this)} Shape.prototype.setOptions=function(o){Object.assign(this.o,o)}; Shape.prototype.setMap=function(){};
+      function Polygon(o){Shape.call(this,o)} Polygon.prototype=Object.create(Shape.prototype);
+      function Polyline(o){Shape.call(this,o)} Polyline.prototype=Object.create(Shape.prototype);
+      function Map(el,o){this.el=el; el.innerHTML='<div class="fake-kakao">카카오 지도</div>'; window.__kmap=this; this.calls=[]}
+      ['setBounds','setCenter','setLevel','setDraggable','addControl','relayout'].forEach(function(k){Map.prototype[k]=function(x){this.calls.push(k+':'+(typeof x==='boolean'?x:''))}});
+      var L=[]; var ev={addListener:function(t,ty,fn){L.push([t,ty,fn])}}; window.__kfire=function(lat,lng){L.filter(function(x){return x[0]===window.__kmap&&x[1]==='click'})[0][2]({latLng:new LatLng(lat,lng)})};
+      function Overlay(o){this.o=o; window.__kpin=o} Overlay.prototype.setMap=function(){};
+      function Geocoder(){} Geocoder.prototype.addressSearch=function(q,cb){ if(/없는주소/.test(q)) return cb([], 'ZERO_RESULT'); if(/여러/.test(q)) return cb([{x:'127.20',y:'37.63',address_name:'경기 남양주시 가'},{x:'127.21',y:'37.64',address_name:'경기 남양주시 나'}],'OK'); cb([{x:String(window.__addr[0]),y:String(window.__addr[1]),address_name:'경기 남양주시 진건읍 배양리 1',road_address:{address_name:'경기 남양주시 다산중앙로 1'}}],'OK') };
+      function Places(){} Places.prototype.keywordSearch=function(q,cb){cb([],'ZERO_RESULT')};
+      function RvClient(){} RvClient.prototype.getNearestPanoId=function(p,r,cb){cb(123)};
+      function Roadview(el){el.innerHTML='<div class="fake-rv">로드뷰</div>'} Roadview.prototype.setPanoId=function(){};
+      window.kakao={maps:{load:function(cb){cb()},LatLng:LatLng,LatLngBounds:Bounds,Map:Map,Polygon:Polygon,Polyline:Polyline,ZoomControl:function(){},ControlPosition:{RIGHT:1},event:ev,CustomOverlay:Overlay,RoadviewClient:RvClient,Roadview:Roadview,services:{Geocoder:Geocoder,Places:Places,Status:{OK:'OK'}}}};
+    })();`;
+    const kc = await b.newContext({viewport:{width:360,height:740}}); const k = await kc.newPage(); const kerr=[]; k.on("pageerror",e=>kerr.push(e.message));
+    await k.route(/dapi\.kakao\.com/, r=>r.fulfill({status:200,contentType:"application/javascript",body:FAKE}));
+    await k.goto(BASE+"#zones"); await k.waitForTimeout(1800);
+    t("카카오맵: 지도와 주소 입력창이 뜸", await k.evaluate(()=>!!document.querySelector(".fake-kakao") && !!document.querySelector("#znQ") && window.__shapes.length>=11));
+    t("카카오맵: 주소가 카카오로 전송된다는 안내 표시", /카카오로 전송/.test(await k.locator("#znAddr").innerText()));
+    await k.evaluate(()=>{ const f=window.__ZN.ZN.data.features.find(f=>f.properties.id==="jingeon"), r=f.geometry.coordinates[0]; window.__addr=[r.reduce((a,c)=>a+c[0],0)/r.length, r.reduce((a,c)=>a+c[1],0)/r.length]; });
+    await k.fill("#znQ","다산중앙로 1"); await k.click("#znForm button"); await k.waitForTimeout(400);
+    const kv = await k.locator("#znVerdict").innerText();
+    t("카카오맵: 주소를 넣으면 주소와 판정 결과가 나옴", /다산중앙로 1/.test(kv) && /진건지구 안입니다/.test(kv), kv.slice(0,60));
+    t("카카오맵: 판정 뒤 그 구역 기준 표시", /신택지개발지구/.test(await k.locator("#znInfo").innerText()));
+    await k.click("#znRvBtn"); await k.waitForTimeout(300);
+    t("카카오맵: 로드뷰 단추를 누르면 로드뷰 표시", await k.locator("#znRv .fake-rv").count()===1);
+    await k.fill("#znQ","없는주소 999"); await k.click("#znForm button"); await k.waitForTimeout(300);
+    t("카카오맵: 못 찾으면 안내 문구", /찾지 못했습니다/.test(await k.locator("#znAddrList").innerText()));
+    await k.fill("#znQ","여러 곳"); await k.click("#znForm button"); await k.waitForTimeout(300);
+    t("카카오맵: 여러 곳이 나오면 고르게 함", await k.locator("#znAddrList [data-i]").count()===2);
+    await k.evaluate(()=>window.__kfire(37.80,127.35)); await k.waitForTimeout(300);
+    t("카카오맵: 지도를 눌러도 판정", /지도에 표시된 지구 밖/.test(await k.locator("#znVerdict").innerText()));
+    await k.click('[data-zn="hopyeong"]'); await k.waitForTimeout(300);
+    t("카카오맵: 구역 목록 선택 동작", /호평지구/.test(await k.locator("#znInfo").innerText()));
+    t("카카오맵 경로에서 화면 오류 없음", kerr.length===0, kerr.join(" / ").slice(0,160));
+    await kc.close(); }
+
 
   await b.close();
   console.log(out.join("\n")); console.log(`\n합계 ${out.length}건 · 통과 ${out.length-fail} · 실패 ${fail}`);
