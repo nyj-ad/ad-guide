@@ -11,7 +11,7 @@
 <meta property="og:description" content="간판 달기 전에 허가·신고 대상, 설치기준, 구비서류, 수수료를 그림과 함께 확인하세요.">
 <meta property="og:locale" content="ko_KR">
 <meta name="theme-color" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
 /* =========================================================
@@ -101,6 +101,20 @@ main{flex:1;padding:36px 0 60px}
 .tbl-wrap{overflow-x:auto}
 .tbl small{font-size:12px}
 .vg-help a{display:inline-block;padding:2px 0;min-height:24px}
+.zn-map{height:420px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#eef1f6;z-index:0}
+.zn-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.zn-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.zn-info{margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.zn-info h3{font-size:18px;margin-bottom:2px}
+.zn-meta{font-size:13.5px;color:var(--muted);line-height:1.6}
+.zn-rules{margin:10px 0 0 18px;font-size:14px;line-height:1.7}
+.zn-rules b{font-weight:500;color:var(--muted);margin-right:4px}
+.zn-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.zn-act .btn{text-decoration:none;display:inline-flex;align-items:center}
+.zn-h{font-size:16px;margin:24px 0 8px}
+.zn-g{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.zn-tabs{margin:0}
+@media (max-width:520px){.zn-map{height:340px}.zn-act .btn{flex:1 1 100%;justify-content:center}}
 .tbl-wrap:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .tag.p{background:var(--purple-soft);color:var(--purple)}
@@ -420,11 +434,13 @@ p,li,.a,summary{text-wrap:pretty}
   <div class="wrap">
     © 2026 경기도 남양주시. All Rights Reserved.
     <div class="upd"><a class="ft-ai" href="#ai">AI 활용 안내</a></div>
-    <div class="upd">안내 기준일: 2026. 11. · 이 페이지는 이해를 돕기 위한 안내이며, 최종 판단은 담당 부서의 검토 결과에 따릅니다.</div>
+    <div class="upd" id="statsNote" hidden>이용 현황을 파악하기 위해 방문 횟수만 집계합니다(쿠키와 개인 식별정보는 쓰지 않습니다).</div>
+    <div class="upd">안내 기준일: 2026. 12. 17. · 이 페이지는 이해를 돕기 위한 안내이며, 최종 판단은 담당 부서의 검토 결과에 따릅니다.</div>
   </div>
 </footer>
 
 <script src="js/visual.js"></script>
+<script src="js/zones.js"></script>
 <script>
 /* =========================================================
    [수정 안내] 아래 '설정값'만 고치면 화면 내용이 바뀝니다.
@@ -512,6 +528,13 @@ const ICONS = {"sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.55
 const ic = (n, c="") => `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 /* 메뉴용 간판 그림 (직접 그린 SVG) — 메뉴별로 실제 옥외광고물 종류를 표현 */
 const SIGN_ART = {
+  zones: u => `
+    <ellipse cx="48" cy="89" rx="36" ry="3.5" fill="#1e2a5a" opacity=".08"/>
+    <path d="M12 26l22-8 28 8 22-8v54l-22 8-28-8-22 8z" fill="#eef2fa" stroke="#c9d2ea" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M34 18v54M62 26v54" stroke="#c9d2ea" stroke-width="2"/>
+    <path d="M22 44l10-6 12 5 4 12-9 9-14-3z" fill="url(#${u}g)" opacity=".85"/>
+    <path d="M60 22c-8 0-14 6-14 14 0 10 14 24 14 24s14-14 14-24c0-8-6-14-14-14z" fill="url(#${u}d)"/>
+    <circle cx="60" cy="36" r="5.5" fill="#fff"/>`,
   // 가. 자가진단 — 돌출간판
   compass: u => `
     <ellipse cx="48" cy="88" rx="26" ry="3.5" fill="#1e2a5a" opacity=".08"/>
@@ -620,12 +643,13 @@ function sign(n){
 const MENUS = [
   { id:"diagnose",  no:"가", ico:"compass", title:"허가·신고 대상 자가진단", desc:"질문에 답하면 내 간판이 허가인지 신고인지 알려드립니다.", kw:"자가진단 판별 허가 신고 대상 내 간판" },
   { id:"visual",    no:"나", ico:"visual", title:"그림으로 보는 설치기준", desc:"건물 그림 위에서 내 간판 크기와 기준을 비교합니다.", kw:"그림 시뮬레이터 설치기준 크기 위치 가로형 돌출 벽면 층 특정구역 입체형 판류형 비교" },
-  { id:"standards", no:"다", ico:"ruler", title:"광고물 종류별 표시 기준", desc:"가로형·돌출·옥상·지주 간판 등 종류별 기준", kw:"가로형 세로형 돌출 옥상 지주 입간판 현수막 기준 크기 높이 면적" },
-  { id:"documents", no:"라", ico:"clipboard-list", title:"구비서류 체크리스트", desc:"신청 전에 준비할 서류를 하나씩 확인하세요.", kw:"서류 구비서류 신청서 사진 도안 승낙서 설계도서" },
-  { id:"process",   no:"마", ico:"route", title:"처리 절차 및 처리 기간", desc:"접수부터 허가증 교부까지 흐름", kw:"절차 처리기간 기간 연장 변경 교부" },
-  { id:"fees",      no:"바", ico:"calculator", title:"수수료 안내", desc:"조례 기준 수수료표와 자동 계산기", kw:"수수료 비용 금액 납부 계산기 계산 안전점검" },
-  { id:"biz",       no:"사", ico:"building-2", title:"등록 광고업체 찾기", desc:"남양주시에 등록된 옥외광고사업자 검색", kw:"광고업체 간판업체 옥외광고사업자 등록업체 업체 찾기 검색 현수막 제작 설치" },
-  { id:"faq",       no:"아", ico:"message-circle-question", title:"자주 묻는 질문", desc:"민원인이 자주 묻는 내용을 모았습니다.", kw:"질문 faq 과태료 사유지 수량 현수막 이행강제금 책임보험 정부24 온라인 반환 네온" }
+  { id:"zones",     no:"다", ico:"zones", title:"특정구역 지도", desc:"내 가게가 간판 기준이 더 엄격한 특정구역인지 지도에서 확인합니다.", kw:"특정구역 지도 택지개발지구 별내 진접 가운 지금 진건 다산 호평 평내 마석 창현 청학 중심시가지 간선도로 구역 위치" },
+  { id:"standards", no:"라", ico:"ruler", title:"광고물 종류별 표시 기준", desc:"가로형·돌출·옥상·지주 간판 등 종류별 기준", kw:"가로형 세로형 돌출 옥상 지주 입간판 현수막 기준 크기 높이 면적" },
+  { id:"documents", no:"마", ico:"clipboard-list", title:"구비서류 체크리스트", desc:"신청 전에 준비할 서류를 하나씩 확인하세요.", kw:"서류 구비서류 신청서 사진 도안 승낙서 설계도서" },
+  { id:"process",   no:"바", ico:"route", title:"처리 절차 및 처리 기간", desc:"접수부터 허가증 교부까지 흐름", kw:"절차 처리기간 기간 연장 변경 교부" },
+  { id:"fees",      no:"사", ico:"calculator", title:"수수료 안내", desc:"조례 기준 수수료표와 자동 계산기", kw:"수수료 비용 금액 납부 계산기 계산 안전점검" },
+  { id:"biz",       no:"아", ico:"building-2", title:"등록 광고업체 찾기", desc:"남양주시에 등록된 옥외광고사업자 검색", kw:"광고업체 간판업체 옥외광고사업자 등록업체 업체 찾기 검색 현수막 제작 설치" },
+  { id:"faq",       no:"자", ico:"message-circle-question", title:"자주 묻는 질문", desc:"민원인이 자주 묻는 내용을 모았습니다.", kw:"질문 faq 과태료 사유지 수량 현수막 이행강제금 책임보험 정부24 온라인 반환 네온" }
 ];
 
 const app = document.getElementById("app");
@@ -640,9 +664,26 @@ function route(){
   /* 하위 화면에서는 머리말의 안내 이름이 대제목(1단계) 역할을 한다. 첫 화면은 본문에 대제목이 따로 있다. */
   const bt = document.getElementById("brandTitle"), isHome = id !== "ai" && id !== "contact" && idx < 0;
   if (bt){ if (isHome){ bt.removeAttribute("role"); bt.removeAttribute("aria-level"); } else { bt.setAttribute("role","heading"); bt.setAttribute("aria-level","1"); } }
+  statsCount();
   window.scrollTo({top:0,behavior:"instant"});
 }
 window.addEventListener("hashchange", route);
+
+/* ---------- 방문 통계(GoatCounter) ----------
+   STATS_CODE 에 GoatCounter 사이트 코드(예: "nyj-ad")를 넣으면 켜진다. 비워 두면 외부로 아무것도 보내지 않는다.
+   쿠키와 개인 식별정보를 쓰지 않고, 화면(#이름)별 방문 횟수만 센다. */
+const STATS_CODE = "";
+function statsCount(){
+  if (!STATS_CODE || !window.goatcounter || !window.goatcounter.count) return;
+  window.goatcounter.count({ path: location.pathname + (location.hash || "#home") });
+}
+if (STATS_CODE && /^[a-z0-9-]{1,40}$/.test(STATS_CODE)){
+  window.goatcounter = { no_onload:true };
+  const s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js";
+  s.dataset.goatcounter = "https://" + STATS_CODE + ".goatcounter.com/count"; s.onload = statsCount;
+  document.head.appendChild(s);
+  const n = document.getElementById("statsNote"); if (n) n.hidden = false;
+}
 function go(id){ location.hash = id; }
 
 
@@ -1237,7 +1278,7 @@ function drawContact(el){
 
 const SECTIONS = {
   diagnose:drawDiagnose, standards:drawStandards, documents:drawDocuments,
-  visual:(el)=>drawVisual(el), process:drawProcess, fees:drawFees, biz:drawBiz, faq:drawFaq, contact:drawContact
+  visual:(el)=>drawVisual(el), zones:(el)=>drawZones(el), process:drawProcess, fees:drawFees, biz:drawBiz, faq:drawFaq, contact:drawContact
 };
 route();
 </script>

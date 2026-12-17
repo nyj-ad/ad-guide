@@ -22,6 +22,12 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
   t("스크립트가 꺼진 환경용 안내 문구 있음", /<noscript>[\s\S]*자바스크립트[\s\S]*<\/noscript>/.test(idx));
   t("가로로 넘기는 표는 키보드로 접근 가능", (idx.match(/class="tbl-wrap"/g)||[]).length === (idx.match(/class="tbl-wrap" tabindex="0"/g)||[]).length);
   t("공유용 설명(meta description) 있음", /<meta name="description" content="[^"]{20,}"/.test(idx));
+  const zn = JSON.parse(fs.readFileSync(path.join(root,"data/zones.json"),"utf8"));
+  t("특정구역 지도: 모든 구역이 기준 자료의 구역 구분과 연결", zn.features.length===11 && zn.features.every(f=>reg.regions[f.properties.region] && ["match","near","check"].includes(f.properties.match)));
+  t("특정구역 지도: 고시와 차이 큰 구역은 '확인 필요'로 표시", zn.features.filter(f=>f.properties.diff_pct>5 && f.geometry.type==="Polygon").every(f=>f.properties.match==="check"));
+  t("특정구역 지도 화면에 기준 수치를 직접 적지 않음", !/\d+\s*(cm|센티미터)/.test(fs.readFileSync(path.join(root,"js/zones.js"),"utf8")));
+  t("안내 기준일 = 기준 자료의 기준일", idx.includes("안내 기준일: "+reg.meta.asof.split("-").map(Number).join(". ")+"."));
+  t("방문 통계: 코드가 비어 있으면 꺼짐", /const STATS_CODE = "[a-z0-9-]*";/.test(idx));
   const wf = fs.readFileSync(path.join(root,".github/workflows/update-biz.yml"),"utf8");
   t("자동 갱신 작업: 외부 액션을 커밋 번호로 고정", (wf.match(/uses:\s*\S+@/g)||[]).length === (wf.match(/uses:\s*\S+@[0-9a-f]{40}/g)||[]).length);
   const code = ["index.html","js/visual.js","scripts/update_biz.py"].map(f=>fs.readFileSync(path.join(root,f),"utf8")).join("\n");
@@ -38,7 +44,7 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
   const mk = async opt => { const c = await b.newContext(opt); const p = await c.newPage(); p.on("pageerror",e=>errs.push(e.message)); return p; };
   const p = await mk({viewport:{width:1200,height:900}});
   await p.goto(BASE); await p.waitForSelector(".card");
-  t("첫 화면: 메뉴 카드 8개(문의처 카드 없음)", (await p.locator(".card").count())===8);
+  t("첫 화면: 메뉴 카드 9개(문의처 카드 없음)", (await p.locator(".card").count())===9);
   t("첫 화면: 전화번호·부서명 미표시", !/031-590|퇴계원|도시건축과/.test(await p.locator("body").innerText()));
   t("첫 화면: 주요 버튼 '내 간판 설치기준 알아보기'", await p.getByText("내 간판 설치기준 알아보기").isVisible());
   for (const h of ["diagnose","standards","documents","process","fees","biz","faq","contact","ai"]) {
@@ -144,6 +150,15 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
     t("체크·선택 단추 누름 영역 24px 이상", await q.evaluate(()=>[...document.querySelectorAll("input[type=checkbox],input[type=radio]")].every(e=>{const r=e.getBoundingClientRect();return r.width===0||(r.width>=24&&r.height>=24)})));
     await q.goto(BASE+"#home"); await q.waitForTimeout(500);
     t("첫 화면: 대제목은 본문 제목 하나", await q.evaluate(()=>!document.getElementById("brandTitle").hasAttribute("role") && document.querySelectorAll("h1").length===1));
+    await q.goto(BASE+"#zones"); await q.waitForTimeout(2500);
+    t("특정구역 지도: 구역 11개 단추와 지도에 없는 구역 표", await q.evaluate(()=>document.querySelectorAll("[data-zn]").length===11 && document.querySelectorAll("#panel tbody tr").length===9));
+    await q.click('[data-zn="jingeon"]'); await q.waitForTimeout(400);
+    t("특정구역 지도: 구역을 고르면 기준 자료의 기준 표시", /신택지개발지구/.test(await q.locator("#znInfo").innerText()) && /1개/.test(await q.locator("#znInfo").innerText()));
+    await q.click('[data-zn="changhyeon"]'); await q.waitForTimeout(300);
+    t("특정구역 지도: 창현지구는 경계 확인 필요 표시", /경계 확인이 필요/.test(await q.locator("#znInfo").innerText()));
+    await q.click("#znGo"); await q.waitForTimeout(800);
+    t("특정구역 지도: 그림 안내로 넘어가면 그 구역 기준 적용", await q.evaluate(()=>location.hash==="#visual" && window.__VG.V.region==="zone-etc"));
+    { const tiles = ext.filter(u=>/tile\.openstreetmap\.org/.test(u)).length; const others = ext.filter(u=>!/tile\.openstreetmap\.org/.test(u)); ext.length = 0; others.forEach(u=>ext.push(u)); t("특정구역 지도: 배경 지도 외의 외부 요청 없음", others.length===0, others.slice(0,2).join(", ")); }
     t("화면을 여는 동안 외부 서버로 나가는 요청 없음", ext.length===0, ext.slice(0,2).join(", ")); }
 
   await b.close();
