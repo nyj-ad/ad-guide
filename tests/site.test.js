@@ -45,7 +45,8 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
   const mk = async opt => { const c = await b.newContext(opt); const p = await c.newPage(); p.on("pageerror",e=>errs.push(e.message)); return p; };
   const p = await mk({viewport:{width:1200,height:900}});
   await p.goto(BASE); await p.waitForSelector(".card");
-  t("첫 화면: 메뉴 카드 9개(문의처 카드 없음)", (await p.locator(".card").count())===9);
+  t("첫 화면: 메뉴 카드 8개(문의처 카드 없음)", (await p.locator(".card").count())===8);
+  t("첫 화면: 빠른 메뉴 5개에 자주 묻는 질문 포함", (await p.locator(".qk").count())===5 && /자주 묻는 질문/.test(await p.locator(".qk").last().innerText()));
   t("첫 화면: 전화번호·부서명 미표시", !/031-590|퇴계원|도시건축과/.test(await p.locator("body").innerText()));
   t("첫 화면: 주요 버튼 '내 간판 설치기준 알아보기'", await p.getByText("내 간판 설치기준 알아보기").isVisible());
   for (const h of ["diagnose","standards","documents","process","fees","biz","faq","contact","ai"]) {

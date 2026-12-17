@@ -218,9 +218,11 @@ main{flex:1;padding:36px 0 60px}
 .biz p{font-size:13.5px;color:var(--muted);margin-top:2px}
 .biz-btn{display:flex;gap:8px;flex-wrap:wrap}
 .biz-btn .btn{font-size:13.5px;padding:9px 14px}
-.quick{grid-template-columns:repeat(4,1fr)}
+.quick{grid-template-columns:repeat(5,1fr)}
+@media (max-width:1100px){.quick{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:900px){.quick{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.quick{grid-template-columns:1fr}}
+@media (max-width:900px){.quick .qk:last-child:nth-child(odd){grid-column:1/-1}}
 
 .biz-meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px;color:var(--muted);padding:12px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
 .biz-meta a{display:inline-flex;align-items:center;min-height:24px}
@@ -651,7 +653,6 @@ const MENUS = [
   { id:"process",   no:"바", ico:"route", title:"처리 절차 및 처리 기간", desc:"접수부터 허가증 교부까지 흐름", kw:"절차 처리기간 기간 연장 변경 교부" },
   { id:"fees",      no:"사", ico:"calculator", title:"수수료 안내", desc:"조례 기준 수수료표와 자동 계산기", kw:"수수료 비용 금액 납부 계산기 계산 안전점검" },
   { id:"biz",       no:"아", ico:"building-2", title:"등록 광고업체 찾기", desc:"남양주시에 등록된 옥외광고사업자 검색", kw:"광고업체 간판업체 옥외광고사업자 등록업체 업체 찾기 검색 현수막 제작 설치" },
-  { id:"faq",       no:"자", ico:"message-circle-question", title:"자주 묻는 질문", desc:"민원인이 자주 묻는 내용을 모았습니다.", kw:"질문 faq 과태료 사유지 수량 현수막 이행강제금 책임보험 정부24 온라인 반환 네온" }
 ];
 
 const app = document.getElementById("app");
@@ -662,12 +663,12 @@ const val = v => v ? v : chk;
 function route(){
   const id = (location.hash || "#home").slice(1);
   const idx = MENUS.findIndex(m => m.id === id);
-  if (id === "ai") renderAI(); else if (id === "contact") renderContact(); else if (idx < 0) renderHome(); else renderSection(idx);
+  if (id === "ai") renderAI(); else if (id === "contact") renderContact(); else if (id === "faq") renderFaq(); else if (idx < 0) renderHome(); else renderSection(idx);
   /* 하위 화면에서는 머리말의 안내 이름이 대제목(1단계) 역할을 한다. 첫 화면은 본문에 대제목이 따로 있다. */
-  const bt = document.getElementById("brandTitle"), isHome = id !== "ai" && id !== "contact" && idx < 0;
+  const bt = document.getElementById("brandTitle"), isHome = id !== "ai" && id !== "contact" && id !== "faq" && idx < 0;
   if (bt){ if (isHome){ bt.removeAttribute("role"); bt.removeAttribute("aria-level"); } else { bt.setAttribute("role","heading"); bt.setAttribute("aria-level","1"); } }
   /* 탭 제목을 화면 이름으로 바꾸고, 위쪽 단계 표시줄에서 지금 단계가 보이게 옮긴다. */
-  const cur = id === "ai" ? "AI 활용 안내" : id === "contact" ? "문의·신청 경로" : idx >= 0 ? MENUS[idx].title : "";
+  const cur = id === "ai" ? "AI 활용 안내" : id === "contact" ? "문의·신청 경로" : id === "faq" ? "자주 묻는 질문" : idx >= 0 ? MENUS[idx].title : "";
   document.title = (cur ? cur + " | " : "") + SITE_TITLE;
   const nav = document.querySelector(".steps"), on = nav && nav.querySelector(".on");
   if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
@@ -791,6 +792,7 @@ function renderHome(){
       <a class="qk glass q-tone" href="${LINKS.forms}" target="_blank" rel="noopener"><b>${ic("file-down")} 신청서 서식</b><span>민원편람 별지 제1호서식</span></a>
       <button class="qk glass q-tone" onclick="go('fees')"><b>${ic("calculator")} 수수료 계산기</b><span>크기만 넣으면 수수료 자동 계산</span></button>
       <button class="qk glass q-tone" onclick="go('biz')"><b>${ic("building-2")} 광고업체 찾기</b><span>남양주시 등록 업체 검색</span></button>
+      <button class="qk glass q-tone" onclick="go('faq')"><b>${ic("message-circle-question")} 자주 묻는 질문</b><span>민원인이 자주 묻는 내용</span></button>
     </div>`;
   const q = document.getElementById("q");
   const draw = () => {
@@ -811,6 +813,14 @@ function renderHome(){
 
 /* ---------- 영역 화면 틀(단계 막대 + 이전/다음) ---------- */
 /* 문의·신청 경로: 첫 화면 메뉴에는 없고 버튼으로만 여는 화면 */
+/* 자주 묻는 질문: 단계 메뉴가 아니라 첫 화면 빠른 메뉴에서 여는 따로 떨어진 화면 */
+function renderFaq(){
+  app.innerHTML = `
+    <button class="home-btn" onclick="go('home')">← 처음 화면</button>
+    <section class="panel glass" id="panel"></section>`;
+  drawFaq(document.getElementById("panel"));
+}
+
 function renderContact(){
   app.innerHTML = `
     <button class="home-btn" onclick="go('home')">← 처음 화면</button>
