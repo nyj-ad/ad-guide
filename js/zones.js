@@ -116,6 +116,7 @@ function znEngineKakao(box, D, onPick){
     name:"kakao", map,
     highlight(id){ Object.entries(shapes).forEach(([k, arr]) => arr.forEach(s => s.setOptions(s instanceof K.Polygon ? { strokeWeight: k === id ? 4 : 2, fillOpacity: k === id ? .38 : .18 } : { strokeWeight: k === id ? 7 : 5 }))); },
     fit(id){ map.setBounds(id && bounds[id] ? bounds[id] : all); },
+    unpin(){ if (pin) pin.setMap(null); pin = null; },
     pin(lng, lat){ if (pin) pin.setMap(null); pin = new K.CustomOverlay({ map, position: new K.LatLng(lat, lng), content:'<div class="zn-pin"></div>', yAnchor:.5, xAnchor:.5 }); },
     center(lng, lat){ map.setLevel(3); map.setCenter(new K.LatLng(lat, lng)); },
     drag(on){ map.setDraggable(on); }
@@ -137,6 +138,7 @@ function znEngineLeaflet(box, D, onPick){
     name:"leaflet", map,
     highlight(id){ Object.entries(layers).forEach(([k, l]) => l.setStyle({ weight: k === id ? 4 : 2, fillOpacity: k === id ? .38 : .18 })); },
     fit(id){ map.fitBounds(id && layers[id] ? layers[id].getBounds() : all.getBounds(), { padding:[24,24], maxZoom:16 }); },
+    unpin(){ if (pin) pin.remove(); pin = null; },
     pin(lng, lat){ if (pin) pin.remove(); pin = L.circleMarker([lat, lng], { radius:8, color:"#fff", weight:3, fillColor:"#e11d48", fillOpacity:1, interactive:false }).addTo(map); },
     center(lng, lat){ map.setView([lat, lng], 17); },
     drag(){ }
@@ -200,15 +202,18 @@ function znRoadview(el, lng, lat){
     box.innerHTML = ""; new kakao.maps.Roadview(box).setPanoId(id, pos);
   });
 }
+/* 결과 칸을 처음 상태로 되돌린다(검색 실패, 구역 목록에서 다른 구역을 고른 경우). 이전 위치의 결과가 남아 헷갈리지 않게 한다. */
+const ZN_EMPTY = `<div class="zn-v out"><p style="margin:0">아직 위치를 고르지 않았습니다. 위치를 고르면 여기에 결과가 나옵니다.</p></div>`;
+function znReset(el){ const vb = el.querySelector("#znVerdict"); if (vb) vb.innerHTML = ZN_EMPTY; ZN.pos = null; if (ZN.eng && ZN.eng.unpin) ZN.eng.unpin(); }
 /* 주소·건물 이름으로 위치 찾기(카카오맵을 쓸 때만). 결과는 저장하지 않고 판정에만 쓴다. */
 function znAddressUi(el){
   const box = el.querySelector("#znAddr"); if (!box) return;
-  box.innerHTML = `<form class="search glass zn-search" id="znForm"><input id="znQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="예) 진건읍 사릉로 100, 다산중앙로 82" aria-label="간판을 설치할 주소 또는 건물 이름"><button type="submit">위치 찾기</button></form>
+  box.innerHTML = `<form class="search glass zn-search" id="znForm"><input id="znQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="예) 별내중앙로 26, 진건농협" aria-label="간판을 설치할 주소 또는 건물 이름"><button type="submit">위치 찾기</button></form>
     <p class="law" style="margin-top:6px">입력한 주소는 위치를 찾기 위해 카카오로 전송됩니다. 이 페이지에는 저장하지 않습니다.</p>
     <div id="znAddrList" aria-live="polite"></div>`;
   const list = box.querySelector("#znAddrList"), S = kakao.maps.services;
   const show = rows => {
-    if (!rows.length){ list.innerHTML = `<p class="zn-meta zn-none">남양주시 안에서 찾지 못했습니다. 도로명이나 지번을 조금 더 자세히 넣거나, 지도에서 위치를 직접 눌러 주십시오.</p>`; return; }
+    if (!rows.length){ znReset(el); list.innerHTML = `<p class="zn-meta zn-none">남양주시 안에서 찾지 못했습니다. 도로명과 건물번호(예: 별내중앙로 26)나 건물·가게 이름을 넣어 보시거나, 지도에서 위치를 직접 눌러 주십시오.</p>`; return; }
     if (rows.length === 1){ list.innerHTML = ""; znLocate(el, rows[0].lng, rows[0].lat, rows[0].label, true); return; }
     list.innerHTML = `<p class="zn-meta" style="margin-top:8px">여러 곳이 검색되었습니다. 해당하는 곳을 골라 주십시오.</p><div class="zn-cands">${rows.slice(0, 6).map((r, i) => `<button class="btn" data-i="${i}">${esc(r.label)}</button>`).join("")}</div>`;
     list.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const r = rows[+b.dataset.i]; list.innerHTML = ""; znLocate(el, r.lng, r.lat, r.label, true); });
@@ -245,7 +250,7 @@ async function drawZones(el){
     <p class="law" id="znHint" hidden></p>
     <p class="law" id="znCredit"><a href="${esc(M.boundary_source_url)}" target="_blank" rel="noopener">경계 원본 지도 보기</a></p>
     <div class="zn-step"><span>2</span><b>결과</b></div>
-    <div id="znVerdict" aria-live="polite"><div class="zn-v out"><p style="margin:0">아직 위치를 고르지 않았습니다. 위치를 고르면 여기에 결과가 나옵니다.</p></div></div>
+    <div id="znVerdict" aria-live="polite">${ZN_EMPTY}</div>
     <div class="zn-step"><span>3</span><b>구역의 범위와 기준</b></div>
     <div id="znInfo" class="zn-info" aria-live="polite"><p class="zn-meta">구역 안의 위치를 고르거나 아래 목록에서 구역을 고르면, 지도에 그 구역의 범위를 보여 주고 기준을 안내합니다.</p></div>
     <h3 class="zn-h">구역 목록</h3>
@@ -258,7 +263,7 @@ async function drawZones(el){
     <div class="note warn">· 지도의 경계는 이해를 돕기 위한 참고용이며, 법적 효력이 있는 도면이 아닙니다. 경계 부근은 담당 부서에 확인해 주십시오.<br>
       · 구역 지정 근거: ${esc(M.gosi)}<br>
       · 경계 자료: ${esc(M.boundary_source)} · 대조일 ${esc(M.checked)}</div>`;
-  el.querySelectorAll("[data-zn]").forEach(b => b.onclick = () => znSelect(el, b.dataset.zn, false));
+  el.querySelectorAll("[data-zn]").forEach(b => b.onclick = () => { znReset(el); znSelect(el, b.dataset.zn, false); });
 
   ZN.map = null; ZN.eng = null;
   const pick = (lng, lat) => znLocate(el, lng, lat, "", false);

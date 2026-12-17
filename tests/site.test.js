@@ -223,12 +223,14 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
     t("카카오맵: 로드뷰 단추를 누르면 로드뷰 표시", await k.locator("#znRv .fake-rv").count()===1);
     await k.fill("#znQ","없는주소 999"); await k.click("#znForm button"); await k.waitForTimeout(300);
     t("카카오맵: 못 찾으면 안내 문구", /찾지 못했습니다/.test(await k.locator("#znAddrList").innerText()));
+    t("카카오맵: 못 찾으면 이전 결과를 지움", /아직 위치를 고르지 않았습니다/.test(await k.locator("#znVerdict").innerText()));
     await k.fill("#znQ","여러 곳"); await k.click("#znForm button"); await k.waitForTimeout(300);
     t("카카오맵: 여러 곳이 나오면 고르게 함", await k.locator("#znAddrList [data-i]").count()===2);
     await k.evaluate(()=>window.__kfire(37.80,127.35)); await k.waitForTimeout(300);
     t("카카오맵: 지도를 눌러도 판정", /지도에 표시된 지구 밖/.test(await k.locator("#znVerdict").innerText()));
     await k.click('[data-zn="hopyeong"]'); await k.waitForTimeout(300);
     t("카카오맵: 구역 목록 선택 동작", /호평지구/.test(await k.locator("#znInfo").innerText()));
+    t("카카오맵: 목록에서 다른 구역을 고르면 이전 위치 결과를 지움", /아직 위치를 고르지 않았습니다/.test(await k.locator("#znVerdict").innerText()));
     t("카카오맵 경로에서 화면 오류 없음", kerr.length===0, kerr.join(" / ").slice(0,160));
     await kc.close(); }
 
