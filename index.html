@@ -11,7 +11,7 @@
 <meta property="og:description" content="간판 달기 전에 허가·신고 대상, 설치기준, 구비서류, 수수료를 그림과 함께 확인하세요.">
 <meta property="og:locale" content="ko_KR">
 <meta name="theme-color" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
 /* =========================================================
@@ -679,7 +679,7 @@ function statsCount(){
 }
 if (STATS_CODE && /^[a-z0-9-]{1,40}$/.test(STATS_CODE)){
   window.goatcounter = { no_onload:true };
-  const s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js";
+  const s = document.createElement("script"); s.async = true; s.src = "assets/goatcounter/count.js";   // GoatCounter 공식 집계 스크립트(ISC)를 저장소에서 직접 제공
   s.dataset.goatcounter = "https://" + STATS_CODE + ".goatcounter.com/count"; s.onload = statsCount;
   document.head.appendChild(s);
   const n = document.getElementById("statsNote"); if (n) n.hidden = false;

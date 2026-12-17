@@ -160,7 +160,7 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
     await q.click("#znGo"); await q.waitForTimeout(800);
     t("특정구역 지도: 그림 안내로 넘어가면 그 구역 기준 적용", await q.evaluate(()=>location.hash==="#visual" && window.__VG.V.region==="zone-etc"));
     { const tiles = ext.filter(u=>/tile\.openstreetmap\.org/.test(u)).length; const others = ext.filter(u=>!/tile\.openstreetmap\.org/.test(u)); ext.length = 0; others.forEach(u=>ext.push(u)); t("특정구역 지도: 배경 지도 외의 외부 요청 없음", others.length===0, others.slice(0,2).join(", ")); }
-    t("방문 통계 요청은 통계 서버로만 나감", stat.every(u=>/^https:\/\/(gc\.zgo\.at\/count\.js|nyj-ad\.goatcounter\.com\/count)/.test(u)), stat.slice(0,2).join(", "));
+    t("방문 통계 요청은 통계 서버로만 나감", stat.every(u=>/^https:\/\/nyj-ad\.goatcounter\.com\/count/.test(u)), stat.slice(0,2).join(", "));
     t("화면을 여는 동안 통계·배경 지도 외의 외부 요청 없음", ext.length===0, ext.slice(0,2).join(", ")); }
 
   await b.close();
