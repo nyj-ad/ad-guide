@@ -38,7 +38,7 @@ node tests/site.test.js            # 합계·통과·실패 건수 출력
 - 기준을 한 곳으로 묶기: 준비 문서 `docs/05-single-source-plan.md` 순서대로 진행(자가진단·표시기준·수수료가 아직 `index.html` 안에 있음)
 - 특정구역 지도: 창현지구 경계와 고시 면적 확인, 마석지구·진접읍 시가지 차이 확인, 지도에 없는 간선도로변·중심시가지 추가 여부(`docs/04-zone-map-verification.md`)
 - 배경 지도(OpenStreetMap)가 행정망·휴대폰에서 열리는지 공개 반영 뒤 확인
-- 방문 통계: GoatCounter 가입 후 `index.html`의 `STATS_CODE`에 사이트 코드 입력(비어 있으면 꺼져 있음). 켠 뒤 실제 집계 확인
+- 방문 통계: GoatCounter 사이트 코드 `nyj-ad` 입력 완료. 공개 반영 뒤 `https://nyj-ad.goatcounter.com`에서 실제 집계 확인
 - 정비시범구역 고시 2건 내용 입력(규칙 1건 미확인), 시행령 제4조·제5조와 수수료 별표 재확인
 - 인라인 클릭 처리 26곳을 스크립트로 옮기면 보안 정책(CSP)에서 'unsafe-inline'을 뺄 수 있음
 

@@ -27,7 +27,8 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
   t("특정구역 지도: 고시와 차이 큰 구역은 '확인 필요'로 표시", zn.features.filter(f=>f.properties.diff_pct>5 && f.geometry.type==="Polygon").every(f=>f.properties.match==="check"));
   t("특정구역 지도 화면에 기준 수치를 직접 적지 않음", !/\d+\s*(cm|센티미터)/.test(fs.readFileSync(path.join(root,"js/zones.js"),"utf8")));
   t("안내 기준일 = 기준 자료의 기준일", idx.includes("안내 기준일: "+reg.meta.asof.split("-").map(Number).join(". ")+"."));
-  t("방문 통계: 코드가 비어 있으면 꺼짐", /const STATS_CODE = "[a-z0-9-]*";/.test(idx));
+  t("방문 통계: 사이트 코드 형식이 올바름(비우면 꺼짐)", /const STATS_CODE = "[a-z0-9-]*";/.test(idx));
+  t("방문 통계를 켜면 바닥글에 집계 안내 문구 표시", /id="statsNote" hidden>[^<]*방문 횟수만 집계/.test(idx) && /n\.hidden = false/.test(idx));
   const wf = fs.readFileSync(path.join(root,".github/workflows/update-biz.yml"),"utf8");
   t("자동 갱신 작업: 외부 액션을 커밋 번호로 고정", (wf.match(/uses:\s*\S+@/g)||[]).length === (wf.match(/uses:\s*\S+@[0-9a-f]{40}/g)||[]).length);
   const code = ["index.html","js/visual.js","scripts/update_biz.py"].map(f=>fs.readFileSync(path.join(root,f),"utf8")).join("\n");
@@ -144,7 +145,7 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
   await r.goto(BASE+"#visual"); await r.waitForTimeout(800);
   t("기준 자료를 못 불러오면 판정 없이 안내", /불러오지 못했습니다/.test(await r.locator("#app").innerText()) && (await r.locator("#vgResult").count())===0);
   t("화면 오류(JS 예외) 없음", errs.length===0, errs.join(" / "));
-  { const q = await mk({viewport:{width:360,height:740}}); const ext=[]; q.on("request",r=>{ if(!r.url().startsWith(new URL(BASE).origin)) ext.push(r.url()); });
+  { const q = await mk({viewport:{width:360,height:740}}); const ext=[]; const stat=[]; q.on("request",r=>{ const u=r.url(); if(u.startsWith(new URL(BASE).origin)) return; (/^https:\/\/(gc\.zgo\.at|[a-z0-9-]+\.goatcounter\.com)\//.test(u)?stat:ext).push(u); });
     await q.goto(BASE+"#fees"); await q.waitForTimeout(800);
     t("하위 화면: 머리말 안내 이름이 대제목 역할", await q.evaluate(()=>document.getElementById("brandTitle").getAttribute("aria-level")==="1"));
     t("체크·선택 단추 누름 영역 24px 이상", await q.evaluate(()=>[...document.querySelectorAll("input[type=checkbox],input[type=radio]")].every(e=>{const r=e.getBoundingClientRect();return r.width===0||(r.width>=24&&r.height>=24)})));
@@ -159,7 +160,8 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
     await q.click("#znGo"); await q.waitForTimeout(800);
     t("특정구역 지도: 그림 안내로 넘어가면 그 구역 기준 적용", await q.evaluate(()=>location.hash==="#visual" && window.__VG.V.region==="zone-etc"));
     { const tiles = ext.filter(u=>/tile\.openstreetmap\.org/.test(u)).length; const others = ext.filter(u=>!/tile\.openstreetmap\.org/.test(u)); ext.length = 0; others.forEach(u=>ext.push(u)); t("특정구역 지도: 배경 지도 외의 외부 요청 없음", others.length===0, others.slice(0,2).join(", ")); }
-    t("화면을 여는 동안 외부 서버로 나가는 요청 없음", ext.length===0, ext.slice(0,2).join(", ")); }
+    t("방문 통계 요청은 통계 서버로만 나감", stat.every(u=>/^https:\/\/(gc\.zgo\.at\/count\.js|nyj-ad\.goatcounter\.com\/count)/.test(u)), stat.slice(0,2).join(", "));
+    t("화면을 여는 동안 통계·배경 지도 외의 외부 요청 없음", ext.length===0, ext.slice(0,2).join(", ")); }
 
   await b.close();
   console.log(out.join("\n")); console.log(`\n합계 ${out.length}건 · 통과 ${out.length-fail} · 실패 ${fail}`);

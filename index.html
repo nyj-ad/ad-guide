@@ -672,7 +672,7 @@ window.addEventListener("hashchange", route);
 /* ---------- 방문 통계(GoatCounter) ----------
    STATS_CODE 에 GoatCounter 사이트 코드(예: "nyj-ad")를 넣으면 켜진다. 비워 두면 외부로 아무것도 보내지 않는다.
    쿠키와 개인 식별정보를 쓰지 않고, 화면(#이름)별 방문 횟수만 센다. */
-const STATS_CODE = "";
+const STATS_CODE = "nyj-ad";
 function statsCount(){
   if (!STATS_CODE || !window.goatcounter || !window.goatcounter.count) return;
   window.goatcounter.count({ path: location.pathname + (location.hash || "#home") });
