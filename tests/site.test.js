@@ -151,6 +151,16 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
     t("체크·선택 단추 누름 영역 24px 이상", await q.evaluate(()=>[...document.querySelectorAll("input[type=checkbox],input[type=radio]")].every(e=>{const r=e.getBoundingClientRect();return r.width===0||(r.width>=24&&r.height>=24)})));
     await q.goto(BASE+"#home"); await q.waitForTimeout(500);
     t("첫 화면: 대제목은 본문 제목 하나", await q.evaluate(()=>!document.getElementById("brandTitle").hasAttribute("role") && document.querySelectorAll("h1").length===1));
+    await q.goto(BASE+"#fees"); await q.waitForTimeout(700);
+    t("휴대폰: 위쪽 단계 표시줄에서 지금 단계가 보임", await q.evaluate(()=>{const e=document.querySelector(".steps .on").getBoundingClientRect();return e.left>=0&&e.right<=innerWidth;}));
+    t("화면마다 탭 제목이 바뀜", /^수수료 안내 \| /.test(await q.title()));
+    await q.fill("#c-w","1000"); await q.fill("#c-h","2"); await q.waitForTimeout(150);
+    t("수수료 계산기: 100m 넘는 값은 금액 대신 확인 안내", /다시 확인/.test(await q.locator("#c-out").innerText()));
+    await q.goto(BASE+"#biz"); await q.waitForTimeout(900);
+    t("휴대폰: 업체 카드가 안내 상자 안에 들어옴", await q.evaluate(()=>{const c=document.querySelector(".bcard").getBoundingClientRect(),p=document.getElementById("panel").getBoundingClientRect();return p.right-c.right>=10;}));
+    await q.goto(BASE+"#diagnose"); await q.waitForTimeout(500); if (await q.locator("#wr").count()) await q.click("#wr");
+    await q.click('[data-t="wall"]'); await q.waitForTimeout(200);
+    t("자가진단: 종류를 고르면 바로 2단계로 넘어가고 제목이 보임", await q.evaluate(()=>{const h=document.querySelector("#panel h3").getBoundingClientRect();return /2단계/.test(document.querySelector("#panel h3").innerText)&&h.top>=56&&h.bottom<=innerHeight;}));
     await q.goto(BASE+"#zones"); await q.waitForTimeout(2500);
     t("특정구역 지도: 구역 11개 단추와 지도에 없는 구역 표", await q.evaluate(()=>document.querySelectorAll("[data-zn]").length===11 && document.querySelectorAll("#panel tbody tr").length===9));
     await q.click('[data-zn="jingeon"]'); await q.waitForTimeout(400);

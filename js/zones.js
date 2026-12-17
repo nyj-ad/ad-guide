@@ -57,6 +57,9 @@ function znSelect(el, id, fromMap){
   if (go2) go2.onclick = () => { if (window.__VG) { window.__VG.V.region = f.properties.region; } go("visual"); };
   Object.entries(ZN.layers).forEach(([k, l]) => l.setStyle({ weight: k === id ? 4 : 2, fillOpacity: k === id ? .38 : .18 }));
   if (ZN.map && ZN.layers[id] && !fromMap) ZN.map.fitBounds(ZN.layers[id].getBounds(), { padding:[24,24], maxZoom:15 });
+  /* 목록에서 골랐는데 안내 상자가 화면 밖이면 보이는 곳으로 옮긴다. */
+  const r = box.getBoundingClientRect();
+  if (!fromMap && (r.top < 64 || r.top > window.innerHeight * 0.7)) window.scrollTo({ top: r.top + window.scrollY - 76, behavior:"smooth" });
 }
 
 async function drawZones(el){
@@ -71,6 +74,7 @@ async function drawZones(el){
   el.innerHTML = head + `
     <div class="zn-legend" aria-hidden="true"><span><i style="background:#2c5ff4"></i>신택지개발지구(업소당 간판 1개)</span><span><i style="background:#b4530a"></i>구택지개발지구·중심시가지(업소당 2개 이내)</span></div>
     <div id="znMap" class="zn-map" role="group" aria-label="특정구역 지도. 아래 구역 목록에서도 같은 내용을 고를 수 있습니다"></div>
+    <p class="law" id="znHint" hidden>지도는 두 손가락으로 움직이거나 확대할 수 있습니다. 아래 구역 목록에서 고르면 그 구역으로 이동합니다.</p>
     <p class="law"><a href="${esc(M.boundary_source_url)}" target="_blank" rel="noopener">구글 지도에서 크게 보기</a> · 배경 지도 © OpenStreetMap 기여자</p>
     <div id="znInfo" class="zn-info" aria-live="polite"><p class="zn-meta">지도에서 구역을 누르거나 아래 목록에서 고르면 그 구역의 기준을 보여 드립니다.</p></div>
     <h3 class="zn-h">구역 목록</h3>
@@ -89,7 +93,10 @@ async function drawZones(el){
   try{
     await znLeaflet();
     if (location.hash !== "#zones" || !el.querySelector("#znMap")) return;
-    const map = L.map(el.querySelector("#znMap"), { scrollWheelZoom:false, attributionControl:false });
+    /* 휴대폰에서는 한 손가락으로 화면을 내리다가 지도에 걸리지 않도록, 지도는 두 손가락으로만 움직인다. */
+    const touch = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+    const map = L.map(el.querySelector("#znMap"), { scrollWheelZoom:false, attributionControl:false, dragging:!touch });
+    const hint = el.querySelector("#znHint"); if (hint && touch) hint.hidden = false;
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:18 }).addTo(map);
     const all = L.geoJSON(D, {
       style: f => ({ color: znColor(f), weight: f.geometry.type === "Polygon" ? 2 : 5, fillColor: znColor(f), fillOpacity:.18, dashArray: f.properties.match === "check" ? "6 5" : null }),

@@ -191,6 +191,8 @@ main{flex:1;padding:36px 0 60px}
 .tg{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
 .tg input{width:24px;height:24px;margin-top:0;flex-shrink:0;accent-color:var(--blue)}
 .tg small{color:var(--muted);font-size:12px}
+.tg{flex-wrap:wrap;align-items:center}
+.tg small{flex:1 1 100%;padding-left:32px;margin-top:-4px}
 .calc-out{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
 .calc-out .lbl{font-size:13px;color:var(--muted)}
 .calc-out .sum{font-size:32px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -226,7 +228,7 @@ main{flex:1;padding:36px 0 60px}
 .tabs button small{font-size:12px;margin-left:2px}
 .bcount{font-size:14px;color:var(--muted);margin:6px 0 10px}
 .bcount b{color:var(--blue)}
-.blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
 .bcard{padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;display:flex;flex-direction:column;gap:6px}
 .bhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .bhead b{font-size:16px}
@@ -464,7 +466,7 @@ const LINKS = {   // 공식 바로가기 (외부 링크)
   gov24: "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13100000152&tp_seq=01",
   law: "https://law.go.kr/lsInfoP.do?lsId=001020&urlMode=lsInfoP",
   decree: "https://www.law.go.kr/LSW/lsInfoP.do?lsId=004242",
-  gg: "https://law.go.kr/LSW/ordinInfoP.do?ordinSeq=2178549",
+  gg: "https://www.law.go.kr/자치법규/경기도옥외광고물등의관리와옥외광고산업진흥에관한조례",   // 이름 주소: 항상 현행 조례가 열린다
   nyj: "https://www.law.go.kr/ordinInfoP.do?ordinSeq=2099101",
   easylaw: "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=897&ccfNo=3&cciNo=1&cnpClsNo=1",
   banner: "https://www.nyj.go.kr/www/selectBbsNttView.do?bbsNo=35&key=2406&nttNo=499034",
@@ -664,8 +666,23 @@ function route(){
   /* 하위 화면에서는 머리말의 안내 이름이 대제목(1단계) 역할을 한다. 첫 화면은 본문에 대제목이 따로 있다. */
   const bt = document.getElementById("brandTitle"), isHome = id !== "ai" && id !== "contact" && idx < 0;
   if (bt){ if (isHome){ bt.removeAttribute("role"); bt.removeAttribute("aria-level"); } else { bt.setAttribute("role","heading"); bt.setAttribute("aria-level","1"); } }
+  /* 탭 제목을 화면 이름으로 바꾸고, 위쪽 단계 표시줄에서 지금 단계가 보이게 옮긴다. */
+  const cur = id === "ai" ? "AI 활용 안내" : id === "contact" ? "문의·신청 경로" : idx >= 0 ? MENUS[idx].title : "";
+  document.title = (cur ? cur + " | " : "") + SITE_TITLE;
+  const nav = document.querySelector(".steps"), on = nav && nav.querySelector(".on");
+  if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   statsCount();
   window.scrollTo({top:0,behavior:"instant"});
+  if (routed) app.focus({preventScroll:true});   // 화면을 옮기면 키보드·화면낭독기 위치도 본문 처음으로
+  routed = true;
+}
+const SITE_TITLE = document.title;
+let routed = false;
+/* 검색 단추나 자판의 '검색'을 누르면 자판을 내리고 결과가 보이는 곳으로 옮긴다. */
+function searchDone(targetId){
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const t = document.getElementById(targetId);
+  if (t){ const y = t.getBoundingClientRect().top + window.scrollY - 76; if (Math.abs(window.scrollY - y) > 40 && t.getBoundingClientRect().top > window.innerHeight * 0.6) window.scrollTo({top:y, behavior:"smooth"}); }
 }
 window.addEventListener("hashchange", route);
 
@@ -752,7 +769,7 @@ function renderHome(){
       <h1>간판 달기 전에<br><span>허가·신고부터 확인하세요</span></h1>
       <p>광고물은 반드시 허가(신고)를 마친 뒤에<br class="br-m"> 설치해야 합니다.</p>
       <a class="ai-badge" href="#ai" aria-label="AI 활용 안내 자세히 보기"><span class="ai-tag">${ic("sparkles")}AI 활용</span><span class="ai-txt">AI의 도움을 받아 만든 안내 페이지입니다</span>${ic("chevron-right","ai-go")}</a>
-      <form class="search glass" onsubmit="event.preventDefault()">
+      <form class="search glass" onsubmit="event.preventDefault();searchDone('cards')">
         <input id="q" placeholder="예) 돌출간판, 서류, 수수료" autocomplete="off" aria-label="안내 내용 검색">
         <button type="submit">찾기</button>
       </form>
@@ -920,12 +937,14 @@ function drawDiagnose(el){
       ${wiz.step<2?`<button class="btn primary" id="wn" ${ready?"":"disabled"}>${wiz.step===1?"결과 보기":"다음 질문"}</button>`
         :`<button class="btn" id="wr">처음부터 다시</button>`}
     </div>`;
-  el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ if(wiz.type!==b.dataset.t){wiz.ans={};} wiz.type=b.dataset.t; drawDiagnose(el); });
+  /* 종류를 고르면 바로 다음 단계로 넘어간다(목록이 길어 '다음 질문' 단추가 화면 아래에 있음). 단계가 바뀌면 화면을 안내 상자 처음으로 올린다. */
+  const top = ()=>{ const y = el.getBoundingClientRect().top + window.scrollY - 76; if (window.scrollY > y) window.scrollTo({top:y, behavior:"instant"}); };
+  el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ if(wiz.type!==b.dataset.t){wiz.ans={};} wiz.type=b.dataset.t; wiz.step=1; drawDiagnose(el); top(); });
   el.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ wiz.ans[b.dataset.q]=b.dataset.v==="1"; drawDiagnose(el); });
   const wb=el.querySelector("#wb"), wn=el.querySelector("#wn"), wr=el.querySelector("#wr");
-  if(wb) wb.onclick=()=>{wiz.step--;drawDiagnose(el);};
-  if(wn) wn.onclick=()=>{wiz.step++;drawDiagnose(el);};
-  if(wr) wr.onclick=()=>{wiz.step=0;wiz.type=null;wiz.ans={};drawDiagnose(el);};
+  if(wb) wb.onclick=()=>{wiz.step--;drawDiagnose(el);top();};
+  if(wn) wn.onclick=()=>{wiz.step++;drawDiagnose(el);top();};
+  if(wr) wr.onclick=()=>{wiz.step=0;wiz.type=null;wiz.ans={};drawDiagnose(el);top();};
 }
 
 /* =========================================================
@@ -1076,6 +1095,7 @@ function calcResult(){
   const qty = Math.max(1, parseInt(calc.qty)||1);
   const needSize = r.mode==="area";
   let lines=[], total=0, ok = !needSize || area>0;
+  if (needSize && (w>100 || hh>100)) return `<div class="lbl">예상 수수료</div><div class="sum">—</div><p style="font-size:14px;color:var(--muted)">가로·세로는 미터(m) 단위로 넣습니다. 100m를 넘는 값이 들어 있으니 다시 확인해 주십시오.</p>`;
   if(ok){
     let fee = feeOf(r, area) * qty;
     lines.push([`기본 수수료${needSize?` (면적 ${area}㎡)`:""}${qty>1?` × ${qty}${r.qty||r.unit||"개"}`:""}`, fee]);
@@ -1186,7 +1206,7 @@ function drawBiz(el){
         <a href="${esc(d.source||LINKS.bizNow)}" target="_blank" rel="noopener">원문 게시글</a>
         ${d.file?`<a href="${esc(d.file)}" target="_blank" rel="noopener">엑셀 내려받기</a>`:""}
       </div>
-      <form class="search glass" style="margin:16px 0 12px;max-width:none" onsubmit="event.preventDefault()">
+      <form class="search glass" style="margin:16px 0 12px;max-width:none" onsubmit="event.preventDefault();searchDone('bcount')">
         <input id="bq" placeholder="예) 현수막, LED, 진건읍, 업소명" value="${esc(bizState.q)}" autocomplete="off" aria-label="업체 검색">
         <button type="submit">검색</button>
       </form>
