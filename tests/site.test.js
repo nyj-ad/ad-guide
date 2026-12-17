@@ -21,6 +21,7 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
   t("보안 정책(CSP) 선언 있음", /http-equiv="Content-Security-Policy"/.test(idx) && /connect-src 'self'/.test(idx));
   t("스크립트가 꺼진 환경용 안내 문구 있음", /<noscript>[\s\S]*자바스크립트[\s\S]*<\/noscript>/.test(idx));
   t("가로로 넘기는 표는 키보드로 접근 가능", (idx.match(/class="tbl-wrap"/g)||[]).length === (idx.match(/class="tbl-wrap" tabindex="0"/g)||[]).length);
+  t("스크립트 주소에 판 번호가 붙어 있어 새 판이 바로 반영됨", /js\/visual\.js\?v=\w+/.test(idx) && /js\/zones\.js\?v=\w+/.test(idx));
   t("공유용 설명(meta description) 있음", /<meta name="description" content="[^"]{20,}"/.test(idx));
   const zn = JSON.parse(fs.readFileSync(path.join(root,"data/zones.json"),"utf8"));
   t("특정구역 지도: 모든 구역이 기준 자료의 구역 구분과 연결", zn.features.length===11 && zn.features.every(f=>reg.regions[f.properties.region] && ["match","near","check"].includes(f.properties.match)));
@@ -218,6 +219,7 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
     await k.fill("#znQ","다산중앙로 1"); await k.click("#znForm button"); await k.waitForTimeout(400);
     const kv = await k.locator("#znVerdict").innerText();
     t("카카오맵: 주소를 넣으면 주소와 판정 결과가 나옴", /다산중앙로 1/.test(kv) && /진건지구 안입니다/.test(kv), kv.slice(0,60));
+    t("카카오맵(휴대폰): 결과와 지도가 한 화면에 보임", await k.evaluate(()=>new Promise(r=>setTimeout(()=>{const v=document.querySelector("#znVerdict").getBoundingClientRect(), m=document.querySelector("#znMap").getBoundingClientRect(); r(v.top>=56 && v.top<m.top && m.top<innerHeight-120);},700))));
     t("카카오맵: 판정 뒤 그 구역 기준 표시", /신택지개발지구/.test(await k.locator("#znInfo").innerText()));
     await k.click("#znRvBtn"); await k.waitForTimeout(300);
     t("카카오맵: 로드뷰 단추를 누르면 로드뷰 표시", await k.locator("#znRv .fake-rv").count()===1);

@@ -169,8 +169,8 @@ function znSelect(el, id, fromMap){
   if (go2) go2.onclick = () => { if (window.__VG) { window.__VG.V.region = f.properties.region; } go("visual"); };
   if (ZN.eng){ ZN.eng.highlight(id); if (!fromMap) ZN.eng.fit(id); }
   /* 목록에서 골랐는데 안내 상자가 화면 밖이면 보이는 곳으로 옮긴다. */
-  const r = box.getBoundingClientRect();
-  if (!fromMap && (r.top < 64 || r.top > window.innerHeight * 0.7)) window.scrollTo({ top: r.top + window.scrollY - 76, behavior:"smooth" });
+  const mp = el.querySelector("#znMap"), r = (mp || box).getBoundingClientRect();
+  if (!fromMap && (r.top < 64 || r.top > window.innerHeight * 0.5)) window.scrollTo({ top: r.top + window.scrollY - 76 - 40, behavior:"smooth" });   // 지도(범위)와 그 아래 기준이 보이게
 }
 
 /* 고른 위치(지도에서 누름 또는 주소 검색)를 판정해 결과·범위·기준을 보여 준다. */
@@ -191,7 +191,8 @@ function znLocate(el, lng, lat, label, fromAddr){
     const ib = el.querySelector("#znInfo"); ib.innerHTML = `<p class="zn-meta">표시된 지구 밖이면 경기도 조례의 일반 기준이 적용됩니다. 도로변·시가지 구간에 해당하는지 먼저 확인해 주십시오.</p><div class="zn-act"><button class="btn" id="znGen">특정구역 밖 기준으로 내 간판 확인하기</button></div>`;
     ib.querySelector("#znGen").onclick = () => { if (window.__VG) window.__VG.V.region = "general"; go("visual"); };
   }
-  const r = vb.getBoundingClientRect(); if (r.bottom > window.innerHeight || r.top < 64) window.scrollTo({ top: r.top + window.scrollY - 76 - (fromAddr ? 0 : 120), behavior:"smooth" });
+  /* 결과가 화면 위쪽에 오게 옮긴다. 결과 바로 아래가 지도라서 결과와 구역 범위를 한 화면에서 볼 수 있다. */
+  const r = vb.getBoundingClientRect(); if (r.top < 64 || r.top > window.innerHeight * 0.45) window.scrollTo({ top: r.top + window.scrollY - 76 - 44, behavior:"smooth" });
 }
 function znRoadview(el, lng, lat){
   const box = el.querySelector("#znRv"); if (!box || !(window.kakao && kakao.maps)) return;
@@ -243,15 +244,16 @@ async function drawZones(el){
   const D = ZN.data, M = D.meta, F = D.features;
   const grp = [["zone-new","신택지개발지구"],["zone-etc","구택지개발지구·중심시가지 구간"]];
   el.innerHTML = head + `
-    <div class="zn-step"><span>1</span><b id="znStep1">간판을 설치할 위치를 지도에서 눌러 주십시오</b></div>
+    <div class="zn-step"><span>1</span><b id="znStep1">아래 지도에서 간판을 설치할 위치를 눌러 주십시오</b></div>
     <div id="znAddr"></div>
-    <div class="zn-legend" aria-hidden="true"><span><i style="background:#2c5ff4"></i>신택지개발지구(업소당 간판 1개)</span><span><i style="background:#b4530a"></i>구택지개발지구·중심시가지(업소당 2개 이내)</span></div>
-    <div id="znMap" class="zn-map" role="group" aria-label="특정구역 지도. 아래 구역 목록에서도 같은 내용을 고를 수 있습니다"><p class="zn-meta" style="padding:16px">지도를 불러오는 중입니다…</p></div>
-    <p class="law" id="znHint" hidden></p>
-    <p class="law" id="znCredit"><a href="${esc(M.boundary_source_url)}" target="_blank" rel="noopener">경계 원본 지도 보기</a></p>
     <div class="zn-step"><span>2</span><b>결과</b></div>
     <div id="znVerdict" aria-live="polite">${ZN_EMPTY}</div>
-    <div class="zn-step"><span>3</span><b>구역의 범위와 기준</b></div>
+    <div class="zn-step"><span>3</span><b>지도에서 범위 확인</b></div>
+    <div class="zn-legend" aria-hidden="true"><span><i style="background:#2c5ff4"></i>신택지개발지구(업소당 간판 1개)</span><span><i style="background:#b4530a"></i>구택지개발지구·중심시가지(업소당 2개 이내)</span></div>
+    <div id="znMap" class="zn-map" role="group" aria-label="특정구역 지도. 지도를 눌러 위치를 고를 수 있고, 아래 구역 목록에서도 같은 내용을 볼 수 있습니다"><p class="zn-meta" style="padding:16px">지도를 불러오는 중입니다…</p></div>
+    <p class="law" id="znHint" hidden></p>
+    <p class="law" id="znCredit">지도를 눌러 위치를 고를 수도 있습니다. · <a href="${esc(M.boundary_source_url)}" target="_blank" rel="noopener">경계 원본 지도 보기</a></p>
+    <div class="zn-step"><span>4</span><b>구역의 기준</b></div>
     <div id="znInfo" class="zn-info" aria-live="polite"><p class="zn-meta">구역 안의 위치를 고르거나 아래 목록에서 구역을 고르면, 지도에 그 구역의 범위를 보여 주고 기준을 안내합니다.</p></div>
     <h3 class="zn-h">구역 목록</h3>
     ${grp.map(([k, n]) => `<p class="zn-g">${n}</p><div class="tabs zn-tabs">${F.filter(f => f.properties.region === k).map(f => `<button data-zn="${esc(f.properties.id)}" aria-pressed="false">${esc(f.properties.name)}</button>`).join("")}</div>`).join("")}
@@ -274,7 +276,7 @@ async function drawZones(el){
     if (!alive()) return;
     const box = el.querySelector("#znMap"); box.innerHTML = "";
     ZN.eng = znEngineKakao(box, D, pick);
-    el.querySelector("#znStep1").textContent = "간판을 설치할 주소를 넣거나 지도에서 위치를 눌러 주십시오";
+    el.querySelector("#znStep1").textContent = "간판을 설치할 주소나 건물 이름을 넣어 주십시오";
     znAddressUi(el);
     if (znTouch()){   // 휴대폰: 화면을 내리다 지도에 걸리지 않게 처음에는 지도를 고정해 두고, 단추로 풀 수 있게 한다
       ZN.eng.drag(false); hint.hidden = false;
