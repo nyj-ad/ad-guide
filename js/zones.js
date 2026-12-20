@@ -17,6 +17,8 @@ const znNum = n => Number(n).toLocaleString("ko-KR");
    고른 위치가 어느 구역 안인지, 경계에서 얼마나 떨어졌는지 계산한다.
    경계는 참고용(약 4m 단순화)이고 누른 위치도 정확하지 않으므로, 경계에서 ZN_NEAR_M 안쪽·바깥쪽은 '안/밖'으로 말하지 않고 '확인 필요'로 표시한다. */
 const ZN_NEAR_M = 30;
+/* 선으로 그린 시가지 구간은 도로 중심선이라, 도로에서 조금 들어앉은 건물(장소 좌표는 건물 가운데)도 잡히도록 폭을 넓게 본다. */
+const ZN_ROAD_M = 50;
 function znMeters(p, lat0){ const R = 6371008.8, k = Math.PI / 180; return [p[0] * k * R * Math.cos(lat0 * k), p[1] * k * R]; }
 function znSegDist(p, a, b){
   const dx = b[0] - a[0], dy = b[1] - a[1]; let t = (dx || dy) ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy) : 0;
@@ -30,28 +32,33 @@ function znInRing(p, ring){
   }
   return inside;
 }
-/* 결과: {kind:"in"|"near"|"out", zone:구역 또는 null, dist:가장 가까운 경계까지 거리(m)} */
+/* 결과: {kind:"in"|"road"|"near"|"out", zone:구역 또는 null, dist:가장 가까운 경계(또는 도로 중심선)까지 거리(m)}
+   road: 선으로 그린 중심시가지 구간(도로) 중심선에서 ZN_ROAD_M 안쪽. 그 도로에 접한 건물이 특정구역이다. */
 function znJudge(lng, lat){
   if (!ZN.data) return null;
   const P = znMeters([lng, lat], lat);
-  let best = null, inZone = null;
+  let best = null, inZone = null, road = null;
   ZN.data.features.forEach(f => {
     const g = f.geometry, rings = g.type === "Polygon" ? g.coordinates : g.coordinates;
     let d = Infinity;
     rings.forEach(r => { const m = r.map(c => znMeters(c, lat)); for (let i = 0; i < m.length - 1; i++) d = Math.min(d, znSegDist(P, m[i], m[i + 1])); });
+    if (g.type !== "Polygon"){ if (!road || d < road.d) road = { f, d }; return; }
     if (!best || d < best.d) best = { f, d };
     if (g.type === "Polygon" && znInRing([lng, lat], g.coordinates[0]) && !g.coordinates.slice(1).some(h => znInRing([lng, lat], h))) inZone = { f, d };
   });
   if (inZone && inZone.d > ZN_NEAR_M && inZone.f.properties.match !== "check") return { kind:"in", zone:inZone.f, dist:inZone.d };
+  if (road && road.d <= ZN_ROAD_M) return { kind:"road", zone:road.f, dist:road.d };
   if (inZone) return { kind:"near", zone:inZone.f, dist:inZone.d };
   if (best && best.d <= ZN_NEAR_M) return { kind:"near", zone:best.f, dist:best.d };
+  if (road && (!best || road.d < best.d)) best = road;
   return { kind:"out", zone:null, dist:best ? best.d : null };
 }
 function znVerdictHtml(v){
   if (!v) return "";
   if (v.kind === "in") return `<div class="zn-v in"><b>${esc(v.zone.properties.name)} 안입니다</b><p>이 위치에는 특정구역 기준이 적용됩니다. 아래에서 기준을 확인해 주십시오.</p></div>`;
+  if (v.kind === "road") return `<div class="zn-v in"><b>${esc(v.zone.properties.name)} 구간 도로변입니다</b><p>이 구간 도로에 접한 건물이면 특정구역 기준이 적용됩니다. 아래에서 기준을 확인해 주십시오. 지도의 구간 선은 참고용이므로 도로에 접했는지, 구간 끝 부근인지는 담당 부서에 확인해 주십시오.</p></div>`;
   if (v.kind === "near") return `<div class="zn-v need"><b>${esc(v.zone.properties.name)} 경계 부근입니다(확인 필요)</b><p>${v.zone.properties.match === "check" ? "이 구역은 경계 자료가 고시와 달라 지도만으로 판단할 수 없습니다." : "경계에서 가까워 지도만으로는 구역 안인지 밖인지 판단할 수 없습니다."} 담당 부서에 확인해 주십시오.</p></div>`;
-  return `<div class="zn-v out"><b>지도에 표시된 지구 밖입니다</b><p>다만 주요 간선도로변과 중심시가지 구간은 지도에 표시되어 있지 않습니다. <a href="#" id="znToTable">아래 표</a>의 도로·구간에 접한 건물이면 특정구역에 해당할 수 있습니다.</p></div>`;
+  return `<div class="zn-v out"><b>지도에 표시된 지구 밖입니다</b><p>다만 주요 간선도로변과 일부 중심시가지 구간은 지도에 표시되어 있지 않습니다. <a href="#" id="znToTable">아래 표</a>의 도로·구간에 접한 건물이면 특정구역에 해당할 수 있습니다.</p></div>`;
 }
 
 async function znLoad(){
@@ -157,7 +164,7 @@ function znInfoHtml(f){
       <button class="btn primary" id="znGo">이 구역 기준으로 내 간판 확인하기</button>
       ${D && D.meta.zone_help_url ? `<a class="btn" href="${esc(D.meta.zone_help_url)}" target="_blank" rel="noopener">고시 원문 보기</a>` : ""}
     </div>
-    <p class="law">경계 대조: ${esc(ZN_MATCH[p.match] || "")}</p>`;
+    <p class="law">경계 대조: ${esc(f.geometry.type !== "Polygon" && p.match === "check" ? "고시 연장과 차이가 있어 구간 확인이 필요함" : (ZN_MATCH[p.match] || ""))}</p>`;
 }
 
 function znSelect(el, id, fromMap){
@@ -252,7 +259,7 @@ async function drawZones(el){
     <div class="zn-legend" aria-hidden="true"><span><i style="background:#2c5ff4"></i>신택지개발지구(업소당 간판 1개)</span><span><i style="background:#b4530a"></i>구택지개발지구·중심시가지(업소당 2개 이내)</span></div>
     <div id="znMap" class="zn-map" role="group" aria-label="특정구역 지도. 지도를 눌러 위치를 고를 수 있고, 아래 구역 목록에서도 같은 내용을 볼 수 있습니다"><p class="zn-meta" style="padding:16px">지도를 불러오는 중입니다…</p></div>
     <p class="law" id="znHint" hidden></p>
-    <p class="law" id="znCredit">지도를 눌러 위치를 고를 수도 있습니다. · <a href="${esc(M.boundary_source_url)}" target="_blank" rel="noopener">경계 원본 지도 보기</a></p>
+    <p class="law" id="znCredit">지도를 눌러 위치를 고를 수도 있습니다. · <a href="${esc(M.boundary_source_url)}" target="_blank" rel="noopener">경계 원본 지도 보기</a>${F.some(f => /OpenStreetMap/.test(f.properties.drawn_from || "")) ? " · 시가지 구간 도로선 © OpenStreetMap 기여자(ODbL)" : ""}</p>
     <div class="zn-step"><span>4</span><b>구역의 기준</b></div>
     <div id="znInfo" class="zn-info" aria-live="polite"><p class="zn-meta">구역 안의 위치를 고르거나 아래 목록에서 구역을 고르면, 지도에 그 구역의 범위를 보여 주고 기준을 안내합니다.</p></div>
     <h3 class="zn-h">구역 목록</h3>

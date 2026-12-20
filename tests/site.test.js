@@ -24,7 +24,7 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
   t("스크립트 주소에 판 번호가 붙어 있어 새 판이 바로 반영됨", /js\/visual\.js\?v=\w+/.test(idx) && /js\/zones\.js\?v=\w+/.test(idx));
   t("공유용 설명(meta description) 있음", /<meta name="description" content="[^"]{20,}"/.test(idx));
   const zn = JSON.parse(fs.readFileSync(path.join(root,"data/zones.json"),"utf8"));
-  t("특정구역 지도: 모든 구역이 기준 자료의 구역 구분과 연결", zn.features.length===11 && zn.features.every(f=>reg.regions[f.properties.region] && ["match","near","check"].includes(f.properties.match)));
+  t("특정구역 지도: 모든 구역이 기준 자료의 구역 구분과 연결", zn.features.length===12 && zn.features.every(f=>reg.regions[f.properties.region] && ["match","near","check"].includes(f.properties.match)));
   t("특정구역 지도: 고시와 차이 큰 구역은 '확인 필요'로 표시", zn.features.filter(f=>f.properties.diff_pct>5 && f.geometry.type==="Polygon").every(f=>f.properties.match==="check"));
   t("특정구역 지도 화면에 기준 수치를 직접 적지 않음", !/\d+\s*(cm|센티미터)/.test(fs.readFileSync(path.join(root,"js/zones.js"),"utf8")));
   t("안내 기준일 = 기준 자료의 기준일", idx.includes("안내 기준일: "+reg.meta.asof.split("-").map(Number).join(". ")+"."));
@@ -168,22 +168,24 @@ const t = (name, ok, note="") => { out.push(`${ok?"PASS":"FAIL"} | ${name}${note
     await q.click('#panel [data-go="zones"]'); await q.waitForTimeout(1500);
     t("그림 안내의 지도 단추를 누르면 특정구역 지도로 이동", await q.evaluate(()=>location.hash==="#zones"));
     await q.goto(BASE+"#zones"); await q.waitForTimeout(2500);
-    t("특정구역 지도: 구역 11개 단추와 지도에 없는 구역 표", await q.evaluate(()=>document.querySelectorAll("[data-zn]").length===11 && document.querySelectorAll("#panel tbody tr").length===9));
+    t("특정구역 지도: 구역 12개 단추와 지도에 없는 구역 표", await q.evaluate(()=>document.querySelectorAll("[data-zn]").length===12 && document.querySelectorAll("#panel tbody tr").length===8));
     { const J = await q.evaluate(()=>{ const z=window.__ZN, F=z.ZN.data.features, by=id=>F.find(f=>f.properties.id===id);
         const cen=f=>{const r=f.geometry.coordinates[0];return [r.reduce((a,c)=>a+c[0],0)/r.length, r.reduce((a,c)=>a+c[1],0)/r.length];};
         const k=(p)=>{const v=z.znJudge(p[0],p[1]);return v.kind+":"+(v.zone?v.zone.properties.id:"");};
         const hp=by("hopyeong").geometry.coordinates[1], hc=[hp.reduce((a,c)=>a+c[0],0)/hp.length, hp.reduce((a,c)=>a+c[1],0)/hp.length];
-        return {inside:k(cen(by("byeollae"))), edge:k(by("jingeon").geometry.coordinates[0][5]), far:k([127.35,37.80]), check:k(cen(by("changhyeon"))), hole:k(hc)}; });
+        return {inside:k(cen(by("byeollae"))), edge:k(by("jingeon").geometry.coordinates[0][5]), far:k([127.35,37.80]), check:k(cen(by("changhyeon"))), hole:k(hc), nh:k([127.17894,37.65512]), nhOff:k([127.1765,37.6545])}; });
       t("위치 판정: 지구 한가운데는 '안'", J.inside==="in:byeollae", J.inside);
       t("위치 판정: 경계 위는 '확인 필요'", J.edge==="near:jingeon", J.edge);
       t("위치 판정: 먼 곳은 '지도에 표시된 지구 밖'", J.far==="out:", J.far);
       t("위치 판정: 고시와 다른 창현지구는 안쪽도 '확인 필요'", J.check==="near:changhyeon", J.check);
-      t("위치 판정: 지구 가운데 빈 곳은 '안'으로 판정하지 않음", !/^in:/.test(J.hole), J.hole); }
+      t("위치 판정: 지구 가운데 빈 곳은 '안'으로 판정하지 않음", !/^in:/.test(J.hole), J.hole);
+      t("위치 판정: 진건농협 본점은 진건읍 시가지 구간 도로변", J.nh==="road:jingeon-center", J.nh);
+      t("위치 판정: 시가지 구간에서 떨어진 곳은 도로변으로 판정하지 않음", J.nhOff==="out:", J.nhOff); }
     { await q.evaluate(()=>window.__ZN.ZN.map.fire("click",{latlng:L.latLng(37.80,127.35)})); await q.waitForTimeout(400);
       const vt = await q.locator("#znVerdict").innerText();
       t("지도를 누르면 판정 결과와 도로변 구간 안내 표시", /지도에 표시된 지구 밖/.test(vt) && /간선도로변/.test(vt), vt.slice(0,40));
       const box = await q.locator("#znMap").boundingBox(); await q.mouse.click(box.x+box.width/2, box.y+box.height/2); await q.waitForTimeout(500);
-      t("지도를 실제로 눌러도 세 가지 결과 중 하나가 나옴", /안입니다|확인 필요|지구 밖/.test(await q.locator("#znVerdict").innerText())); }
+      t("지도를 실제로 눌러도 세 가지 결과 중 하나가 나옴", /안입니다|도로변입니다|확인 필요|지구 밖/.test(await q.locator("#znVerdict").innerText())); }
     await q.click('[data-zn="jingeon"]'); await q.waitForTimeout(400);
     t("특정구역 지도: 구역을 고르면 기준 자료의 기준 표시", /신택지개발지구/.test(await q.locator("#znInfo").innerText()) && /1개/.test(await q.locator("#znInfo").innerText()));
     await q.click('[data-zn="changhyeon"]'); await q.waitForTimeout(300);
