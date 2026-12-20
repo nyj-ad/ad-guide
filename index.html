@@ -23,7 +23,7 @@
   --soft:#f2f4f9;
   --line:#e4e7ef;
   --text:#1b1e2b;
-  --muted:#686e83;
+  --muted:#63697e;
   --blue:#2c5ff4;
   --purple:#6f4def;
   --grad:linear-gradient(135deg,#2c5ff4 0%,#6f4def 100%);
@@ -230,6 +230,7 @@ main{flex:1;padding:36px 0 60px}
 .search:focus-within{outline:3px solid var(--blue);outline-offset:2px}
 .skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 14px;border-radius:8px;z-index:99}
 .skip:focus{left:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (max-width:720px){.calc,.quick,.links{grid-template-columns:1fr}}
 
 .biz{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding:16px 18px;border-radius:14px;border:1px solid #dfe3fb;background:linear-gradient(135deg,var(--blue-soft),var(--purple-soft))}
@@ -674,6 +675,11 @@ const MENUS = [
 ];
 
 const app = document.getElementById("app");
+/* 새 창으로 열리는 링크에 화면낭독기용 '(새 창)' 안내를 붙인다(KWCAG 3.2.1). 화면에는 보이지 않는다. */
+function markNewWin(root){
+  root.querySelectorAll('a[target="_blank"]:not([data-nw])').forEach(a=>{ a.dataset.nw = "1"; a.insertAdjacentHTML("beforeend", '<span class="sr-only"> (새 창)</span>'); });
+}
+new MutationObserver(()=>markNewWin(app)).observe(app, {childList:true, subtree:true});
 const chk = '<span class="check">확인이 필요합니다</span>';
 const val = v => v ? v : chk;
 
@@ -850,8 +856,8 @@ function renderSection(idx){
   const m = MENUS[idx];
   app.innerHTML = `
     <button class="home-btn" onclick="go('home')">← 처음 화면</button>
-    <nav class="steps glass">${MENUS.map((x,i)=>`
-      <button class="${i===idx?'on':(i<idx?'done':'')}" onclick="go('${x.id}')">
+    <nav class="steps glass" aria-label="안내 단계">${MENUS.map((x,i)=>`
+      <button class="${i===idx?'on':(i<idx?'done':'')}" ${i===idx?'aria-current="step"':''} onclick="go('${x.id}')">
         <span class="dot">${x.no}</span>${x.title.replace(/ 및 .*| 안내|·신고 대상|으로 보는/g,"")}
       </button>`).join("")}</nav>
     <section class="panel glass" id="panel"></section>
@@ -930,13 +936,13 @@ function drawDiagnose(el){
   let body = "";
   if(wiz.step===0){
     body = `<h3 style="margin-bottom:12px">1단계 · 설치하려는 광고물 종류를 고르세요</h3>
-      <div class="opts">${TYPES.map(t=>`<button class="opt ${wiz.type===t.k?'sel':''}" data-t="${t.k}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div>`;
+      <div class="opts">${TYPES.map(t=>`<button class="opt ${wiz.type===t.k?'sel':''}" aria-pressed="${wiz.type===t.k}" data-t="${t.k}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div>`;
   } else if(wiz.step===1){
     const name = TYPES.find(t=>t.k===wiz.type).n;
     body = `<h3 style="margin-bottom:14px">2단계 · ${name}의 크기와 위치를 알려주세요</h3>` +
       (qs.length ? qs.map(q=>`<div class="q"><p>${q.t}</p><div class="yn">
-        <button class="opt ${wiz.ans[q.k]===true?'sel':''}" data-q="${q.k}" data-v="1"><b>예</b></button>
-        <button class="opt ${wiz.ans[q.k]===false?'sel':''}" data-q="${q.k}" data-v="0"><b>아니요</b></button></div></div>`).join("")
+        <button class="opt ${wiz.ans[q.k]===true?'sel':''}" aria-pressed="${wiz.ans[q.k]===true}" data-q="${q.k}" data-v="1"><b>예</b></button>
+        <button class="opt ${wiz.ans[q.k]===false?'sel':''}" aria-pressed="${wiz.ans[q.k]===false}" data-q="${q.k}" data-v="0"><b>아니요</b></button></div></div>`).join("")
         : `<p class="lead">이 광고물은 크기와 관계없이 기준이 정해져 있습니다. '결과 보기'를 눌러 주십시오.</p>`);
   } else {
     const r = judge(wiz.type, wiz.ans);
@@ -1003,7 +1009,7 @@ function drawStandards(el){
   const li = a => a.length ? `<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>` : `<p style="color:var(--muted);font-size:14px">해당 없음</p>`;
   el.innerHTML = `<h2>${sign("ruler")}광고물 종류별 표시 기준</h2>
     <p class="lead">광고물 종류를 고르면 허가·신고 기준을 보여드립니다.</p>
-    <div class="tabs">${STD.map((x,i)=>`<button class="${i===stdTab?'on':''}" data-i="${i}">${x.n}</button>`).join("")}</div>
+    <div class="tabs">${STD.map((x,i)=>`<button class="${i===stdTab?'on':''}" aria-pressed="${i===stdTab}" data-i="${i}">${x.n}</button>`).join("")}</div>
     <div class="std">
       <div class="box full"><h3>정의</h3><p style="color:var(--muted);font-size:14px">${s.def}</p></div>
       <div class="box"><h3><span class="tag p">허가</span> 이런 경우 허가를 받습니다</h3>${li(s.p)}</div>
@@ -1055,7 +1061,7 @@ function drawDocuments(el){
   const done = ck.filter(Boolean).length, all = d.items.length;
   el.innerHTML = `<h2>${sign("clipboard-list")}구비서류 체크리스트</h2>
     <p class="lead">신청 종류를 고른 뒤, 준비한 서류에 표시해 보세요.</p>
-    <div class="tabs">${Object.entries(DOCS).map(([k,v])=>`<button class="${k===docState.mode?'on':''}" data-m="${k}">${v.n}</button>`).join("")}</div>
+    <div class="tabs">${Object.entries(DOCS).map(([k,v])=>`<button class="${k===docState.mode?'on':''}" aria-pressed="${k===docState.mode}" data-m="${k}">${v.n}</button>`).join("")}</div>
     <div class="meter"><div class="wiz-bar"><i style="width:${all?done/all*100:0}%"></i></div><b style="color:var(--text)">${done} / ${all}</b> 준비</div>
     <ul class="cl">${d.items.map((it,i)=>`<li><label><input type="checkbox" data-c="${i}" ${ck[i]?"checked":""}>
       <div>${it[0]}${it[1]?`<small>${it[1]}</small>`:""}</div></label></li>`).join("")}</ul>
@@ -1156,10 +1162,10 @@ function drawFeeCalc(box){
           <label class="fld"><span>가로(m)</span><input id="c-w" type="number" inputmode="decimal" min="0" step="0.01" value="${calc.w}" placeholder="예) 5.8"></label>
           <label class="fld"><span>세로(m)</span><input id="c-h" type="number" inputmode="decimal" min="0" step="0.01" value="${calc.h}" placeholder="예) 1.5"></label></div>`:""}
         ${r.sides?`<div class="fld"><span>표시 면</span><div class="seg">
-          <button data-s="1" class="${calc.sides==1?'on':''}">한 면</button><button data-s="2" class="${calc.sides==2?'on':''}">양면</button></div></div>`:""}
+          <button data-s="1" class="${calc.sides==1?'on':''}" aria-pressed="${calc.sides==1}">한 면</button><button data-s="2" class="${calc.sides==2?'on':''}" aria-pressed="${calc.sides==2}">양면</button></div></div>`:""}
         ${(r.mode==="count"||r.qty)?`<label class="fld"><span>수량(${r.qty||r.unit})</span><input id="c-q" type="number" min="1" step="1" value="${calc.qty}"></label>`:""}
         <div class="fld"><span>신청 구분</span><div class="seg">
-          <button data-kind="new" class="${calc.kind==='new'?'on':''}">신규·연장·규격 변경</button><button data-kind="content" class="${calc.kind==='content'?'on':''}">광고 내용만 변경</button></div></div>
+          <button data-kind="new" class="${calc.kind==='new'?'on':''}" aria-pressed="${calc.kind==='new'}">신규·연장·규격 변경</button><button data-kind="content" class="${calc.kind==='content'?'on':''}" aria-pressed="${calc.kind==='content'}">광고 내용만 변경</button></div></div>
         <label class="tg"><input type="checkbox" id="c-n" ${calc.neon?"checked":""}> 네온류·전광류 사용 <small>(단순 조명·광원 비노출은 제외, 점멸·동영상은 포함)</small></label>
         ${r.safety?`<label class="tg"><input type="checkbox" id="c-s" ${calc.safety?"checked":""}> 안전점검 대상 광고물 <small>(${SAFETY_RULES[r.safety].target})</small></label>`:""}
       </div>
@@ -1240,7 +1246,7 @@ function drawBiz(el){
         <input id="bq" placeholder="예) 현수막, LED, 진건읍, 업소명" value="${esc(bizState.q)}" autocomplete="off" aria-label="업체 검색">
         <button type="submit">검색</button>
       </form>
-      <div class="tabs" id="bareas">${[["전체",d.count],...areas].map(([a,n])=>`<button data-a="${esc(a)}" class="${a===bizState.area?'on':''}">${esc(a)} <small>${n}</small></button>`).join("")}</div>
+      <div class="tabs" id="bareas">${[["전체",d.count],...areas].map(([a,n])=>`<button data-a="${esc(a)}" class="${a===bizState.area?'on':''}" aria-pressed="${a===bizState.area}">${esc(a)} <small>${n}</small></button>`).join("")}</div>
       <div id="bcount" class="bcount" aria-live="polite"></div>
       <div id="blist" class="blist"></div>
       <div style="text-align:center;margin-top:14px"><button class="btn" id="bmore">더 보기</button></div>
@@ -1266,7 +1272,7 @@ function drawBiz(el){
     };
     el.querySelector("#bq").oninput = e=>{ bizState.q=e.target.value; bizState.shown=30; render(); };
     el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{ bizState.area=b.dataset.a; bizState.shown=30;
-      el.querySelectorAll("[data-a]").forEach(x=>x.classList.toggle("on", x===b)); render(); });
+      el.querySelectorAll("[data-a]").forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", x===b); }); render(); });
     more.onclick = ()=>{ bizState.shown += 30; render(); };
     render();
   });
