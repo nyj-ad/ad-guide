@@ -164,7 +164,7 @@ function znInfoHtml(f){
       <button class="btn primary" id="znGo">이 구역 기준으로 내 간판 확인하기</button>
       ${D && D.meta.zone_help_url ? `<a class="btn" href="${esc(D.meta.zone_help_url)}" target="_blank" rel="noopener">고시 원문 보기</a>` : ""}
     </div>
-    <p class="law">경계 대조: ${esc(f.geometry.type !== "Polygon" && p.match === "check" ? "고시 연장과 차이가 있어 구간 확인이 필요함" : (ZN_MATCH[p.match] || ""))}</p>`;
+    <p class="law">경계 대조: ${esc(f.geometry.type !== "Polygon" ? ({match:"고시 연장과 일치", near:"고시 연장과 조금 차이가 있음(구간 끝 부근은 담당 부서 확인)", check:"고시 연장과 차이가 있어 구간 확인이 필요함"}[p.match] || "") : (ZN_MATCH[p.match] || ""))}</p>`;
 }
 
 function znSelect(el, id, fromMap){
